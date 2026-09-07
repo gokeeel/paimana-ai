@@ -1,0 +1,7 @@
+:root{
+--shadow-card:0 1px 3px rgba(0,0,0,0.08);
+--shadow-drawer:-4px 0 12px rgba(0,0,0,0.06);
+--shadow-dropdown:0 4px 12px rgba(0,0,0,0.10);
+--header-gradient:linear-gradient(90deg,#1A237E 0%,#283593 100%); /* @kind color */
+--sector-bar-gradient:linear-gradient(90deg,#1A237E 0%,#3949AB 100%); /* @kind color */
+}

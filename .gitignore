@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Model data — large binary/CSV files, not for version control
+model_data/*.joblib
+model_data/*.csv
+model_data/*.json
+model_data/*.pdf
+model_data/*.txt
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Misc
+.vscode/
+.snapshots/
+*.log
+data-for-dev.png

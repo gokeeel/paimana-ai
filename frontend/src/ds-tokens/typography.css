@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+:root{
+--font-sans:'Noto Sans',-apple-system,'Segoe UI',sans-serif;
+
+--text-page-title:24px;
+--text-section-header:15px;
+--text-metric-lg:32px;
+--text-metric-md:22px;
+--text-table-header:11px;
+--text-table-data:12.5px;
+--text-label:11px;
+--text-delta:11px;
+--text-footer:10px;
+--text-micro:9px;
+
+--weight-regular:400;
+--weight-medium:500;
+--weight-semibold:600;
+--weight-bold:700;
+
+--leading-tight:1.2;
+--leading-normal:1.5;
+--tracking-table-header:0.5px;
+}
