@@ -2,78 +2,109 @@
 
 React + Vite frontend for the PAIMANA-AI infrastructure risk monitoring dashboard.
 
-## Architecture
+> For full project documentation including installation, architecture, and API reference,  
+> see the [root README](../README.md).
 
-```
-src/
-  components/          # Design System components (npm imports)
-  pages/              # Page components (Overview, Projects, Alerts, Analytics, AIInsights)
-  services/           # API service layer (connects to backend)
-  hooks/              # Custom React hooks (useFetch)
-  utils/              # Utility functions
-  App.jsx             # Main app shell (routing, sidebar, header)
-  main.jsx            # Entry point
-  styles.css          # Global design tokens
-```
+---
 
-## Setup
+## Quick Start
 
 ```bash
 # Install dependencies
 npm install
 
+# Copy environment file
+copy .env.example .env
+
 # Start dev server (runs on http://localhost:5173)
 npm run dev
 
 # Build for production
-npm build
+npm run build
+
+# Preview production build
+npm run preview
+
+# Lint
+npm run lint
 ```
 
-The dev server proxies API requests to `http://localhost:8000` (backend).
+The dev server expects the FastAPI backend running at `http://localhost:8000`.  
+See the root README for backend setup instructions.
 
-## Backend Integration
+---
 
-**API Service Layer** (`src/services/api.js`):
-- `portfolioAPI.*` — Portfolio endpoints
-- `projectsAPI.*` — Projects endpoints
-- `alertsAPI.*` — Alerts endpoints
-- `analyticsAPI.*` — Analytics endpoints
-- `insightsAPI.*` — Insights endpoints
-- `filtersAPI.*` — Filters endpoints
+## Architecture
 
-**Example Usage** (in a page component):
+```
+src/
+  App.jsx              # App shell: Header, Sidebar, page routing, Footer
+  main.jsx             # React entry point
+  styles.css           # Global CSS design tokens
+
+  pages/               # Top-level pages
+    Overview.jsx
+    Projects.jsx
+    Alerts.jsx
+    Analytics.jsx
+    AIInsights.jsx
+    ai-insights/       # AI Insights sub-pages
+
+  components/
+    ds/                # Design system components
+      core/            # Button, Card, Badge
+      data/            # MetricCard, ProgressBar, Table
+      feedback/        # AIInsightCard, AlertTypeCard
+      forms/           # SearchInput, Select, Slider
+      navigation/      # Header, Sidebar, Tabs, Pagination
+      icons/           # Icon (Lucide wrapper)
+    charts.jsx
+    IndiaChoropleth.jsx
+    ProjectSearchDropdown.jsx
+
+  services/
+    api.js             # All API calls (portfolioAPI, projectsAPI, alertsAPI, ...)
+
+  hooks/
+    useFetch.js        # Data-fetching hook
+
+  utils/
+    format.js
+    riskTier.js
+    history.js
+    csv.js
+
+  data/
+    indiaStates.json   # TopoJSON for India choropleth
+
+  ds-tokens/           # CSS custom property partials
+```
+
+---
+
+## API Service Layer (`src/services/api.js`)
+
+All API calls are grouped by domain:
+
+| Export | Endpoints |
+|---|---|
+| `portfolioAPI` | `getSummary`, `getChanges`, `getTopRiskiest`, `getSectorDistribution`, `getRiskTrend`, `getMapData`, `getAIInsight` |
+| `projectsAPI` | `getList`, `getDetail`, `getHistory` |
+| `alertsAPI` | `getList`, `getDistribution`, `getLifecycleRisk`, `getTrend` |
+| `analyticsAPI` | `getOverview`, `getRiskDistribution`, `getProjectStatus`, `getCostProgressTrend`, `getMinistryDistribution`, `getSectorRisk`, `getProgressRisk`, `getSlipDistribution`, `getCostOverrunRisk` |
+| `insightsAPI` | `whatIf`, `getSimilarProjects`, `getTopRiskFactors`, `getGlobalSHAP` |
+| `filtersAPI` | `getOptions` |
+
+**Usage in a page component:**
+
 ```jsx
 const { data, loading, error } = useFetch(() => portfolioAPI.getSummary());
 ```
 
-## Pages
+---
 
-1. **Overview** — Portfolio metrics, risk trend, top projects, AI insight
-2. **Projects** — Searchable, filterable, sortable project list
-3. **Alerts** — Active alerts feed
-4. **Analytics** — Portfolio analytics and metrics
-5. **AI Insights** — Risk archetypes, model performance, what-if simulator
+## Environment Variables
 
-## Design System Components
-
-Components are imported from `src/components/ds/` (copied from PAIMANA Design System).
-
-**Core:** Button, Card, Badge  
-**Data:** MetricCard, ProgressBar, Table  
-**Feedback:** AIInsightCard, AlertTypeCard  
-**Forms:** SearchInput  
-**Navigation:** Header, Sidebar  
-**Icons:** Icon
-
-## Color Tokens
-
-All brand colors, risk tiers, and spacing are defined in `src/styles.css` as CSS custom properties. Components use `var(--token-name)` references.
-
-## Next Steps
-
-1. **Test Overview page** — Ensure backend APIs return correct data
-2. **Add Project Detail drawer** — Click a project to see details + historical trend
-3. **Connect What-If Simulator** — Add scenario inputs and predictions
-4. **Add Similar Projects panel** — Show comparable historical projects
-5. **Styling & polish** — Full branding pass from FRONTEND_DESIGN_SPEC.md
-6. **State management** — Add global state (filters, selected project) if needed
+| Variable | Default | Description |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:8000` | Base URL of the FastAPI backend |
