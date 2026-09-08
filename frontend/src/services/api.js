@@ -78,3 +78,11 @@ export const filtersAPI = {
   // Single endpoint returns all filter option groups together.
   getAll: () => fetchAPI('/api/filters'),
 };
+
+export const chatAPI = {
+  getSuggestions: (context = 'overview') => fetchAPI(`/api/chat/suggestions?context=${context}`),
+};
+
+export const archetypesAPI = {
+  getAll: () => fetchAPI('/api/archetypes'),
+};

@@ -6,7 +6,7 @@ import pandas as pd
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import portfolio, projects, alerts, analytics, insights, filters, analyst
+from .routers import portfolio, projects, alerts, analytics, insights, filters, analyst, chat, archetypes
 
 # Paths
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,10 +27,10 @@ app = FastAPI(
     version="2.0",
 )
 
-# CORS setup for Vite dev server
+# CORS setup for Vite dev server and deployed frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://localhost:4173", "*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -103,6 +103,8 @@ app.include_router(analytics.router)
 app.include_router(insights.router)
 app.include_router(filters.router)
 app.include_router(analyst.router)
+app.include_router(chat.router)
+app.include_router(archetypes.router)
 
 
 @app.get("/health")

@@ -6,6 +6,7 @@ import Projects from './pages/Projects';
 import Alerts from './pages/Alerts';
 import Analytics from './pages/Analytics';
 import AIInsights from './pages/AIInsights';
+import ChatBot from './components/ChatBot.jsx';
 import { portfolioAPI, alertsAPI } from './services/api';
 import { useFetch } from './hooks/useFetch';
 import { formatMonth } from './utils/format';
@@ -62,6 +63,7 @@ export default function App() {
         </span>
         <span style={{ color: 'var(--risk-stable)', fontWeight: 500 }}>Building Infrastructure for a Developed India</span>
       </footer>
+      <ChatBot activePage={nav} />
     </div>
   );
 }
