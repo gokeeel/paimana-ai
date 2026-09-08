@@ -336,7 +336,7 @@ export default function ChatBot({ activePage = 'overview', projectUid = null }) 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4caf50' }} />
                   <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)' }}>
-                    {streaming ? 'Thinking…' : 'Online · Groq · llama-3.3-70b'}
+                    {streaming ? 'Thinking…' : 'Online · Groq · compound-mini'}
                   </span>
                 </div>
               </div>
@@ -504,7 +504,7 @@ export default function ChatBot({ activePage = 'overview', projectUid = null }) 
                 padding: '4px 14px 8px', textAlign: 'center',
                 fontSize: 9.5, color: 'var(--text-disabled)', flexShrink: 0,
               }}>
-                PAIMANA-AI · MoSPI · Powered by Groq (llama-3.3-70b) · 14,400 req/day free
+                PAIMANA-AI · MoSPI · Powered by Groq (compound-mini) · 14,400 req/day free
               </div>
             </>
           )}

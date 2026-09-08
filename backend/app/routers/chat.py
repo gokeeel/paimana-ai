@@ -37,7 +37,7 @@ from feature_labels import FEATURE_LABELS, SHAP_TO_REASON
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL   = "llama-3.3-70b-versatile"
+GROQ_MODEL   = "groq/compound-mini"
 
 # ── Pydantic models ────────────────────────────────────────────────────────────
 
@@ -57,58 +57,75 @@ class ChatRequest(BaseModel):
 # ══════════════════════════════════════════════════════════════════════════════
 
 INTENT_PATTERNS = {
-    "AGGREGATE": [
-        r"\bhow many\b", r"\btotal\b", r"\bcount\b", r"\bnumber of\b",
-        r"\bsum\b", r"\baverage\b", r"\bpercentage\b", r"\bwhat is the total\b",
-    ],
-    "RANKING": [
-        r"\btop \d+\b", r"\bhighest\b", r"\blowest\b", r"\bmost\b", r"\bleast\b",
-        r"\bbest\b", r"\bworst\b", r"\branking\b", r"\brand \d+\b",
-    ],
-    "PROJECT_LOOKUP": [
-        r"\bproject\b.*\b(risk score|status|progress|cost|delay|agency|ministry|completion|expenditure)\b",
-        r"\b(risk score|status|progress|cost|delay)\b.*\bproject\b",
-        r"\bwhy is\b", r"\bwhat is.*project\b",
-    ],
-    "PREDICTION": [
-        r"\bpredict\b", r"\blikely\b", r"\bprobabilit\b", r"\bforecast\b",
-        r"\bexpected delay\b", r"\bwill.*overrun\b", r"\bapproach.*red\b",
-        r"\bturn.*amber\b", r"\bslippage\b",
-    ],
-    "WHATIF": [
-        r"\bwhat if\b", r"\bwhat happens if\b", r"\bif.*improve\b", r"\bif.*increase\b",
-        r"\bscenario\b", r"\bintervention\b", r"\bsimulat\b",
-    ],
-    "EXPLAIN": [
-        r"\bwhy\b", r"\bdriv\b", r"\bexplain\b", r"\breason\b", r"\bcause\b",
-        r"\bcontribut\b", r"\bSHAP\b", r"\bwhat.*driving\b",
-    ],
-    "TREND": [
-        r"\btrend\b", r"\bover.*month\b", r"\bover.*year\b", r"\bchanged\b",
-        r"\bimproved\b", r"\bdeteriorat\b", r"\bhistor\b", r"\bmonth.on.month\b",
-    ],
-    "COMPARISON": [
-        r"\bcompare\b", r"\bvs\b", r"\bversus\b", r"\bdifference between\b",
-        r"\bNHAI.*NHIDCL\b", r"\bRailways.*Roads\b",
-    ],
-    "REPORT": [
-        r"\bsummar\b", r"\breport\b", r"\bbriefing\b", r"\bgenerate\b",
-        r"\bprepare\b", r"\bexecutive\b", r"\bmonthly\b.*\bsituation\b",
+    "CANNOT_ANSWER": [
+        r"\bcorrupt\b", r"\bfraud\b", r"\billegal\b", r"\bcriminal\b",
+        r"\bwill.*definitely\b", r"\bguarantee\b", r"\bfund diversion\b",
     ],
     "INSTITUTIONAL": [
-        r"\bwhat is PAIMANA\b", r"\bwhat is IPMD\b", r"\bwhat is OCMS\b",
-        r"\bCUF\b", r"\bwhat does.*mean\b", r"\binterpret\b",
-        r"\bROC.AUC\b", r"\bprecision.*top\b", r"\bML model\b",
-        r"\bhow.*model.*train\b", r"\bdata leakage\b",
+        r"\bcuf\b", r"\bflash report\b", r"\bescalation criteria\b",
+        r"\bwhat is paimana\b", r"\bwhat is ipmd\b", r"\bwhat is ocms\b",
+        r"\broc.auc\b", r"\bml model\b", r"\bhow.*model.*train\b",
+        r"\bdata leakage\b", r"\bpaimana monitor\b", r"\brole of ipmd\b",
+        r"\bocms.*paimana\b", r"\brisk score.*mean\b", r"\binterpret.*score\b",
+        r"\bslip probability.*mean\b", r"\bcost overrun probability.*mean\b",
+    ],
+    "ARCHETYPE": [
+        r"\barchetype\b", r"\bcluster\b", r"\bpattern\b.*\brisk\b",
+        r"\bcost creep\b", r"\bschedule slip\b", r"\bhigh spend\b",
+    ],
+    "CROSS_DIMENSIONAL": [
+        r"\bboth.*cost.*time\b", r"\bboth.*risk\b", r"\bhigh.*exposure\b",
+        r"\bpoor.*progress.*high.*expenditure\b", r"\bpriority.*intervention\b",
+        r"\bvalue.at.risk\b",
     ],
     "DATA_QUALITY": [
         r"\binconsistent\b", r"\bmissing\b", r"\bduplicate\b", r"\banomal\b",
         r"\bsuspicious\b", r"\bapproval.*before.*start\b", r"\bstale\b",
-        r"\bgap.*report\b",
+        r"\bdata.*quality\b", r"\berror.*data\b", r"\bgap.*report\b",
     ],
-    "CANNOT_ANSWER": [
-        r"\bcorrupt\b", r"\bfraud\b", r"\billegal\b", r"\bcriminal\b",
-        r"\bwill.*definitely\b", r"\bguarantee\b",
+    "EXPLAIN": [
+        r"\bwhy is.*project\b", r"\bwhy is.*high risk\b", r"\bwhat.*driving\b",
+        r"\bshap\b", r"\bdriv\b", r"\bcontribut\b", r"\bwhat changed.*risk\b",
+        r"\bschedule.related\b", r"\bcost.related\b", r"\bexplain.*risk\b",
+        r"\breason.*risk\b", r"\bcause.*delay\b",
+    ],
+    "WHATIF": [
+        r"\bwhat if\b", r"\bwhat happens if\b", r"\bif.*improve\b", r"\bif.*increase\b",
+        r"\bscenario\b", r"\bintervention\b", r"\bsimulat\b", r"\bimpact of\b",
+    ],
+    "PREDICTION": [
+        r"\bpredicted delay\b", r"\bcost escalation probability\b",
+        r"\bpredict\b", r"\blikely\b", r"\bprobabilit\b", r"\bforecast\b",
+        r"\bexpected delay\b", r"\bwill.*overrun\b", r"\bapproach.*red\b",
+        r"\bturn.*amber\b", r"\bslippage\b", r"\bslip prob\b",
+    ],
+    "TREND": [
+        r"\btrend\b", r"\bhow.*changed\b", r"\bover.*month\b", r"\bover.*year\b",
+        r"\blast.*year\b", r"\blast.*month\b", r"\bincreasing\b", r"\bdecreasing\b",
+        r"\bmonth.on.month\b", r"\bhistor\b", r"\bdeteriorat\b",
+    ],
+    "REPORT": [
+        r"\bsummar\b", r"\breport\b", r"\bbriefing\b", r"\bgenerate\b",
+        r"\bprepare\b", r"\bexecutive\b", r"\bmonthly\b.*\bsituation\b",
+        r"\btop 20\b", r"\bfor review\b", r"\bfor.*meeting\b",
+    ],
+    "COMPARISON": [
+        r"\bcompare\b", r"\bvs\b", r"\bversus\b", r"\bdifference between\b",
+        r"\bnhai.*nhidcl\b", r"\brailways.*roads\b", r"\bbetter.*than\b",
+    ],
+    "PROJECT_LOOKUP": [
+        r"\bproject\b.*\b(risk score|status|progress|cost|delay|agency|ministry|completion|expenditure|stall)\b",
+        r"\b(risk score|status|progress|cost|delay)\b.*\bproject\b",
+        r"\bwhat is.*project\b", r"\buid\b",
+    ],
+    "RANKING": [
+        r"\btop \d+\b", r"\bhighest\b", r"\blowest\b", r"\bmost\b", r"\bleast\b",
+        r"\bbest\b", r"\bworst\b", r"\branking\b", r"\blargest\b", r"\bsmallest\b",
+    ],
+    "AGGREGATE": [
+        r"\bhow many\b", r"\btotal\b", r"\bcount\b", r"\bnumber of\b",
+        r"\bsum\b", r"\baverage\b", r"\bpercentage\b", r"\bwhat is the total\b",
+        r"\bhow much\b", r"\bportfolio\b",
     ],
 }
 
@@ -370,6 +387,32 @@ def tool_risk_trend() -> dict:
     return {"months": trend}
 
 
+def tool_archetypes() -> list:
+    """Load archetype summary for chatbot context."""
+    from pathlib import Path
+    import pandas as pd
+    summary_path = Path(__file__).resolve().parents[3] / "model_data" / "archetype_summary.csv"
+    if not summary_path.exists():
+        return []
+    df = pd.read_csv(summary_path)
+    ARCHETYPE_SHORT = {
+        0: "Cost Creep + Long Runner",
+        1: "High Spend, Slow Progress",
+        2: "Schedule Slip + Deadline Missed",
+        3: "Early Stage, Moderate Risk",
+    }
+    result = []
+    for _, row in df.iterrows():
+        aid = int(row["archetype_id"])
+        result.append({
+            "archetype_id": aid,
+            "short_label": ARCHETYPE_SHORT.get(aid, f"Archetype {aid}"),
+            "n_projects": int(row["n_projects"]),
+            "avg_risk_score": round(float(row["avg_risk_score"]), 1),
+        })
+    return sorted(result, key=lambda x: -x["avg_risk_score"])
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # LAYER 3 — CONTEXT BUILDER  (assembles tool output + system prompt for Groq)
 # ══════════════════════════════════════════════════════════════════════════════
@@ -422,37 +465,430 @@ Recommended Actions:
 """
 
 FEW_SHOT_EXAMPLES = """
-EXAMPLE Q&A (use these response patterns):
+==== TIER 1: PORTFOLIO OVERVIEW ====
+
+Q: How many projects are being monitored?
+A: PAIMANA currently monitors **[total_projects] central-sector infrastructure projects**
+   costing ₹150 crore and above, as of [report_month].
+   Source: PAIMANA risk_scores.csv · As of: [report_month]
 
 Q: How many projects are at high risk?
-A: Based on the latest portfolio data, **{red} projects are classified as Red (high risk)**
-   and **{amber} as Amber (moderate risk)**, totalling {at_risk} projects at risk out of
-   {total} monitored ({at_risk_pct}% of portfolio) as of {month}.
-   Source: PAIMANA risk_scores.csv · As of: {month}
+A: **[red] projects are Red (high risk)** and **[amber] are Amber (moderate risk)**,
+   totalling **[at_risk] projects at risk** ([at_risk_pct]% of portfolio) as of [report_month].
+   Source: PAIMANA risk_scores.csv · As of: [report_month]
 
-Q: Which ministry has the most red-tier projects?
-A: **{top_ministry}** has the highest number of Red-tier projects ({top_red}).
-   Top 3 by Red count: [from tool_ministry_stats]
-   Source: PAIMANA latest risk scores · Query: risk_tier = Red, grouped by ministry
+Q: How many projects are stalled?
+A: **[stalled] projects are currently stalled** — no physical progress or expenditure
+   recorded in recent months. Of these, [stalled_overdue] are also past their original
+   completion deadline.
+   Source: PAIMANA panel.csv · is_stalled = 1 · As of: [report_month]
 
-Q: Why is a project high risk?
+Q: What is the total revised cost of the portfolio?
+A: The total revised cost of all monitored projects is **₹[revised_cost_lakh_cr] lakh crore**
+   as of [report_month]. Cumulative expenditure stands at **₹[expenditure_lakh_cr] lakh crore**,
+   representing [spend_pct]% of the revised cost.
+   Source: PAIMANA panel.csv · As of: [report_month]
+
+Q: What changed compared with last month?
+A: This month: **[moved_to_high_risk] projects newly stalled**, **[newly_at_risk] crossed
+   their original deadline**, **[new_cost_escalation] crossed the 20% cost escalation
+   threshold**, and **[improved] projects improved by more than 5 percentage points**.
+   Source: PAIMANA panel.csv · month-on-month delta · As of: [report_month]
+
+Q: How many projects are on track?
+A: **[on_track] projects ([on_track_pct]%) are on track** — neither stalled nor past their
+   original completion date. [delayed] are delayed and [stalled] are stalled.
+   Source: PAIMANA panel.csv · As of: [report_month]
+
+==== TIER 2: PROJECT LOOKUP ====
+
+Q: What is the risk score of [project name]?
+A: **[project_name]** has a current risk score of **[risk_score]/100** ([risk_tier] tier),
+   as of [report_month]. This represents a [delta_direction] of [delta] points vs. last month.
+   Source: PAIMANA risk_scores.csv · UID: [uid]
+
+Q: What is the physical progress of [project name]?
+A: Physical progress stands at **[physical_progress]%**, against a financial expenditure
+   of [financial_progress_pct]% of sanctioned cost. The project has elapsed
+   [elapsed_ratio_pct]% of its planned schedule.
+   Source: PAIMANA panel.csv · As of: [report_month]
+
+Q: What is the expected completion date of [project name]?
+A: The **original completion date** was [orig_doc]. Due to slippage, the **revised completion
+   date** is now [revised_doc] — a delay of [doc_slip_to_date_m] months from the original.
+   The model predicts an additional [slip_months_pred] months of further delay.
+   Source: PAIMANA panel.csv · Model: model1_slippage_reg
+
+Q: Which agency is implementing [project name]?
+A: **[agency]** is the implementing agency for this project under **[ministry]**.
+   Source: PAIMANA panel.csv · As of: [report_month]
+
+==== TIER 3: RANKING ====
+
+Q: Which are the top 10 riskiest projects?
+A: The 10 highest-risk projects as of [report_month] are:
+   [numbered list from DATA CONTEXT: project_name | ministry | state | score | tier]
+   Source: PAIMANA risk_scores.csv · sorted by risk_score desc
+
+Q: Which projects deteriorated the most this month?
+A: The projects with the largest risk score increase this month are:
+   [list from deteriorated_this_month tool: name | ministry | score | delta]
+   These projects warrant priority review or escalation.
+   Source: PAIMANA risk_scores.csv · risk_score_delta desc · As of: [report_month]
+
+Q: Which projects are closest to entering the red band?
+A: Projects currently in Amber tier with risk score above 70 are most likely to move
+   to Red. These include: [top amber projects by score from DATA CONTEXT].
+   Source: PAIMANA risk_scores.csv · tier=Amber, score>70
+
+Q: Which stalled projects have the highest financial exposure?
+A: Among stalled projects, those with the highest revised cost are:
+   [from stalled_projects tool sorted by revised_cost]
+   These represent the greatest financial risk if execution does not resume.
+   Source: PAIMANA panel.csv + risk_scores.csv · is_stalled=1
+
+==== TIER 4: MINISTRY / SECTOR ANALYSIS ====
+
+Q: Which ministry has the highest risk rate?
+A: Based on the latest data, **[ministry]** has the highest Red-tier concentration
+   with [red] Red projects ([red_pct]% of its portfolio). Its average risk score is [avg_risk].
+   Source: PAIMANA risk_scores.csv · grouped by ministry · As of: [report_month]
+
+Q: Which sector has the highest cost-overrun rate?
+A: **[sector]** has the highest proportion of projects with significant cost revision,
+   with [red_pct]% of its [total] projects in Red tier. Average risk score: [avg_risk].
+   Source: PAIMANA risk_scores.csv · grouped by sector
+
+Q: Compare Railways and Road Transport risk profiles.
+A: Based on latest data from DATA CONTEXT:
+   - **Railways**: [railways_total] projects, [railways_red] Red ([railways_red_pct]%), avg risk [railways_avg]
+   - **Roads**: [roads_total] projects, [roads_red] Red ([roads_red_pct]%), avg risk [roads_avg]
+   [Interpretation of which is performing better and why.]
+   Source: PAIMANA risk_scores.csv · ministry filter
+
+Q: Which ministry has improved the most this month?
+A: **[ministry]** shows the greatest improvement this month, with the largest reduction
+   in average risk score and [n] projects moving from Red/Amber to Green tier.
+   Source: PAIMANA risk_scores.csv · month-on-month comparison
+
+==== TIER 5: STATE / AGENCY ANALYSIS ====
+
+Q: Which state has the highest number of risky projects?
+A: **[state]** has the highest concentration of at-risk projects with [red] Red-tier
+   and [amber] Amber-tier projects. Note: multi-state projects are split-credited.
+   Source: PAIMANA risk_scores.csv · grouped by state
+
+Q: Which agency has the highest average risk score?
+A: Among agencies with sufficient project volume (minimum 5 projects), **[agency]**
+   has the highest average risk score of [avg_risk]. Note: small-sample agency
+   comparisons should be interpreted with caution.
+   Source: PAIMANA panel.csv + risk_scores.csv · grouped by agency
+
+Q: Compare NHAI and NHIDCL project risk profiles.
+A: Based on DATA CONTEXT:
+   - **NHAI**: [nhai_count] projects, avg risk [nhai_avg], Red: [nhai_red]
+   - **NHIDCL**: [nhidcl_count] projects, avg risk [nhidcl_avg], Red: [nhidcl_red]
+   [Contextual note about sample size and caution in interpretation.]
+   Source: PAIMANA panel.csv · agency filter
+
+==== TIER 6: TREND QUESTIONS ====
+
+Q: How has project risk changed over the last year?
+A: Over the last 12 months, the portfolio shows:
+   [month-by-month: stalled_pct, overdue_pct, cost_risk_pct from trend tool]
+   The trend indicates [improving/deteriorating/stable] overall portfolio health.
+   Source: PAIMANA panel.csv · monthly aggregation
+
+Q: Is cost risk increasing?
+A: The share of projects with >20% cost revision has moved from [start_pct]% to
+   [end_pct]% over the last [n] months — a [increasing/decreasing] trend.
+   Source: PAIMANA panel.csv · cost_revision_to_date_pct > 20 · monthly
+
+Q: Which projects experienced the largest risk jump this month?
+A: [list from deteriorated_this_month: project | ministry | score | delta]
+   These sudden increases warrant immediate investigation into what changed.
+   Source: PAIMANA risk_scores.csv · risk_score_delta desc
+
+==== TIER 7: PREDICTIVE QUESTIONS ====
+
+Q: Which projects are likely to experience time slippage?
+A: Projects with slip_prob > 0.75 (high probability of time overrun) number **[count]**.
+   Top candidates: [list from top_riskiest filtered by slip_prob]
+   Source: PAIMANA risk_scores.csv · Model: model1_slippage_clf
+
+Q: What is the predicted delay for [project name]?
+A: The model predicts **[slip_months_pred] additional months** of delay for this project,
+   with a time overrun probability of **[slip_prob_pct]%**.
+   Current elapsed ratio: [elapsed_ratio]x planned duration.
+   Source: PAIMANA · Model: model1_slippage_reg · As of: [report_month]
+
+Q: What is the cost escalation probability for [project name]?
+A: The cost overrun probability is **[cost_prob_pct]%**. The model estimates a median
+   final cost of ₹[cost_q50_pred] crore and a 90th-percentile scenario of
+   ₹[cost_q90_pred] crore (current revised: ₹[revised_cost] crore).
+   Source: PAIMANA · Models: model2_cost_clf, model2_cost_q50, model2_cost_q90
+
+Q: Which green projects are approaching amber?
+A: Green-tier projects with risk score above 55 are most at risk of tier migration.
+   [list from DATA CONTEXT: green projects sorted by risk_score desc]
+   Source: PAIMANA risk_scores.csv · tier=Green, score>55
+
+==== TIER 8: EXPLAINABILITY (SHAP) ====
+
+Q: Why is [project name] high risk?
 A: The model identifies these key risk drivers for this project:
-   1. **[Driver 1]** — [plain-English explanation]
-   2. **[Driver 2]** — [plain-English explanation]
-   3. **[Driver 3]** — [plain-English explanation]
-   The risk score is **[score]/100** ([tier] tier). Slip probability: [slip_prob]%.
-   Source: PAIMANA SHAP top-50 drivers · Model: HistGradientBoostingClassifier
+   1. **[driver_1_label]** (SHAP: [shap_1]) — [shap_reason_1]
+   2. **[driver_2_label]** (SHAP: [shap_2]) — [shap_reason_2]
+   3. **[driver_3_label]** (SHAP: [shap_3]) — [shap_reason_3]
+   Risk score: **[risk_score]/100** | Tier: [risk_tier] | Slip prob: [slip_prob_pct]%
+   Source: PAIMANA shap_top50.csv · Model: HistGradientBoostingClassifier
 
-Q: Is the contractor corrupt / is this fund diversion?
-A: PAIMANA-AI identifies a **financial–physical progress anomaly** — financial expenditure
-   is significantly ahead of physical completion. This is a monitoring signal that warrants
-   investigation. The system cannot establish fraud, corruption, or intent — that requires
-   a separate audit process.
+Q: What is driving this project's cost risk?
+A: The primary cost-risk drivers are: [top SHAP drivers for cost model from detail tool].
+   The cost overrun probability is [cost_prob_pct]% and the project has already seen
+   [cost_revision_pct]% cost revision.
+   Source: PAIMANA shap_top50.csv · Model: model2_cost_clf
 
-Q: What is the probability this project will definitely fail?
-A: PAIMANA-AI provides risk estimates, not certainties. The model assigns a **slip probability
-   of [x]%** and a **cost overrun probability of [y]%**. These are probabilistic signals to
-   guide monitoring priority — not predictions of project failure.
+Q: What changed that caused the risk score to rise?
+A: The risk score increased by [delta] points this month. Key signals:
+   - Elapsed ratio now [elapsed_ratio]x (time overrun threshold exceeded)
+   - Physical progress gap: [progress_gap] pp behind financial
+   - [other SHAP drivers from detail]
+   Source: PAIMANA panel.csv + shap_top50.csv · month-on-month
+
+Q: Is the risk primarily schedule-related or cost-related?
+A: For this project, the risk is primarily **[schedule/cost/mixed]-driven**.
+   Schedule risk (slip_prob): [slip_prob_pct]% | Cost risk (cost_prob): [cost_prob_pct]%
+   Top SHAP drivers: [list drivers with source tag: "engineered" or "cuf"]
+   Source: PAIMANA shap_top50.csv + risk_scores.csv
+
+==== TIER 9: WHAT-IF / INTERVENTION ====
+
+Q: What happens if execution pace improves by 20%?
+A: Using the PAIMANA What-If simulator: improving execution pace by 20% is projected to
+   reduce the risk score from [original_risk] to [projected_risk] (delta: [delta]),
+   and reduce expected delay from [original_delay] to [projected_delay] months.
+   Note: These are model estimates, not guarantees.
+   Source: PAIMANA what-if model · heuristic adjustment
+
+Q: Which intervention has the biggest impact on risk reduction?
+A: Based on the simulator, **improving land acquisition** typically yields the largest
+   risk reduction (up to 20 points per 100% improvement), followed by execution pace
+   (up to 15 points) and cost escalation reduction (up to 10 points).
+   Source: PAIMANA insights/whatif endpoint · linear approximation model
+
+Q: What combination of interventions reduces risk most?
+A: Simultaneously improving execution pace (+20%), land acquisition (+30%), and
+   reducing cost escalation rate (-10%) can reduce risk score by approximately
+   [combined_delta] points for this project. Use the What-If Simulator for exact figures.
+   Source: PAIMANA what-if model
+
+==== TIER 10: BENCHMARKING / SIMILARITY ====
+
+Q: Which historical projects are most similar to [project name]?
+A: Similar projects in the **[sector]** sector (same sector benchmarking) by risk score:
+   [list from similar_projects tool: name | ministry | state | score | tier]
+   Note: Similarity is based on sector match and risk score proximity.
+   Source: PAIMANA risk_scores.csv · sector=[sector] · sorted by risk_score
+
+Q: What are the common characteristics of high-risk railway projects?
+A: High-risk Railway projects share these patterns: high elapsed_ratio (>1.2x),
+   cost already revised >25%, progress_gap >20pp, and long original duration (>60 months).
+   These align with archetypes: "Schedule Slip + Deadline Missed" and "Cost Creep + Long Runner".
+   Source: PAIMANA shap_global.csv + risk_archetypes.csv
+
+==== TIER 11: RISK ARCHETYPES ====
+
+Q: Which risk archetype does this project belong to?
+A: This project belongs to the **"[archetype_short_label]"** archetype
+   (Archetype [archetype_id]), characterised by: [archetype dominant drivers].
+   Average risk score in this archetype: [avg_risk_score]/100.
+   [Recommended intervention for this archetype.]
+   Source: PAIMANA risk_archetypes.csv · archetype_id=[id]
+
+Q: What are the dominant risk archetypes in the portfolio?
+A: The portfolio has 4 archetypes:
+   1. **Cost Creep + Long Runner** — [n] projects, avg risk [avg]
+   2. **High Spend, Slow Progress** — [n] projects, avg risk [avg]
+   3. **Schedule Slip + Deadline Missed** — [n] projects, avg risk [avg]
+   4. **Early Stage, Moderate Risk** — [n] projects, avg risk [avg]
+   Source: PAIMANA archetype_summary.csv
+
+Q: Which archetype is increasing fastest?
+A: Archetype analysis is based on the latest month's snapshot. For trend-based archetype
+   migration, compare current archetype assignments against prior month's risk scores.
+   Currently, the highest-risk archetype is **[highest avg_risk archetype]** with
+   avg score [avg_risk].
+   Source: PAIMANA archetype_summary.csv
+
+==== TIER 12: DATA QUALITY ====
+
+Q: Are there projects where approval occurred after project start?
+A: The data quality check identifies **[start_before_approval] projects** where the
+   recorded start date precedes the approval date — a likely data entry anomaly.
+   These should be verified against source records in PAIMANA.
+   Source: PAIMANA panel.csv · start_date < approval_date
+
+Q: Which projects have a large financial-physical progress gap?
+A: **[financial_physical_anomaly_count] projects** show financial progress more than
+   40 percentage points ahead of physical progress — a potential financial–physical
+   anomaly requiring investigation. Top cases: [anomaly_projects list].
+   Note: This is a monitoring signal, not evidence of irregularity.
+   Source: PAIMANA panel.csv · progress_gap_pct > 40
+
+Q: Which projects have missing critical fields?
+A: Data completeness check: [missing_original_cost] projects missing original_cost,
+   [missing_revised_cost] missing revised_cost, [missing_expenditure] missing expenditure,
+   [missing_physical_progress] missing physical_progress.
+   Source: PAIMANA panel.csv · null field scan
+
+Q: Which projects have stale updates?
+A: Projects where physical_progress = 100% but still marked as stalled: [complete_but_stalled].
+   These likely need status closure in PAIMANA.
+   Source: PAIMANA panel.csv · physical_progress=100 AND is_stalled=1
+
+==== TIER 13: INSTITUTIONAL / MoSPI QUESTIONS ====
+
+Q: What does PAIMANA monitor?
+A: PAIMANA (Project Assessment, Infrastructure Monitoring and Analytics for Nation-building)
+   monitors **central-sector infrastructure projects of ₹150 crore and above** across
+   17 Central Ministries/Departments covering 22 infrastructure sectors. As of the latest
+   data, it tracks [total_projects] ongoing projects with a revised cost of
+   ₹[revised_cost_lakh_cr] lakh crore.
+
+Q: What is the role of IPMD?
+A: The **Infrastructure & Project Monitoring Division (IPMD)** within MoSPI is responsible
+   for monitoring central-sector projects, producing the monthly Flash Report, and
+   facilitating inter-ministerial coordination on project implementation bottlenecks.
+
+Q: What is the difference between OCMS and PAIMANA?
+A: **OCMS** (Online Computerised Monitoring System) was the original platform since 2006 —
+   primarily a data repository. **PAIMANA** is its modernised successor, adding integrated
+   analytics, role-based access, APIs, and now AI/ML-based risk prediction.
+
+Q: What does the CUF signal percentage mean?
+A: The **CUF signal %** measures how much of the model's predictive power comes from
+   raw CUF (Common Upload Form) fields — data already captured by project implementers —
+   versus engineered features derived by the analytics pipeline. A higher CUF % means
+   the model relies more on data officers can directly influence.
+
+Q: How should an officer interpret a risk score of 75?
+A: A score of **75/100 places the project in Red tier** (high risk). This means the model
+   has identified strong signals — such as high elapsed ratio, cost revision, or schedule
+   slippage — that historically correlate with cost/time overruns. It is NOT a probability
+   of failure. It means: **this project needs proactive attention now**.
+
+Q: What are the Flash Report escalation criteria?
+A: Projects qualify for Flash Report escalation if: risk_score ≥ 90 (Escalate),
+   or risk_score ≥ 85 + alert_type = "Rapidly Deteriorating" (Prioritise),
+   or alert_type = "Stalled / Overdue" (Investigate).
+
+==== TIER 14: MODEL QUESTIONS (for jury/analyst) ====
+
+Q: Which ML model is used?
+A: PAIMANA-AI uses **HistGradientBoostingClassifier** (scikit-learn) — a gradient
+   boosting model that handles missing values natively and scales well to the 33,000-row
+   panel dataset. Five models are deployed: two classifiers (time overrun, cost overrun),
+   two quantile regressors (cost p50, p90), and one slippage months regressor.
+
+Q: How was the model validated?
+A: Using **temporal holdout validation** — the model was trained on earlier months and
+   tested on later months it never saw. This prevents data leakage and simulates
+   real-world deployment. ROC-AUC, PR-AUC, and Precision@Top-10% are the primary metrics.
+
+Q: How does ML compare with the baseline?
+A: The ML model shows approximately **[improvementPct]% higher ROC-AUC** than the
+   heuristic baseline, averaged across time-overrun and cost-overrun classification tasks.
+   Exact figures are available in the Model Performance tab.
+   Source: PAIMANA model_comparison.csv
+
+Q: Is the risk score a probability?
+A: No. The **risk score (0–100) is a composite index**, not a probability. The separate
+   **slip_prob** and **cost_prob** fields are actual model probabilities (0–1).
+   A risk score of 80 does not mean 80% chance of failure.
+
+Q: How is data leakage prevented?
+A: By using strict temporal splits — no future data is used in training. Features derived
+   from the same month's data (e.g., progress_gap, elapsed_ratio) are computed only
+   from information available at prediction time. SHAP explanations verify feature
+   contributions are causally sensible.
+
+Q: How often should the model be retrained?
+A: Ideally every 3–6 months as new panel data accumulates. The current model is trained
+   on 20+ months of PAIMANA data. Retraining is needed when portfolio composition shifts
+   (new sectors, large cost revisions) or model performance degrades on recent months.
+
+==== TIER 15: REPORT GENERATION ====
+
+Q: Summarize the monthly risk situation.
+A: **PAIMANA Monthly Risk Summary — [report_month]**
+   Portfolio: [total_projects] projects | Revised cost: ₹[revised_cost_lakh_cr] lakh crore
+   Risk: [red] Red ([red_pct]%) | [amber] Amber | [green] Green
+   Changes: [moved_to_high_risk] newly stalled, [newly_at_risk] past deadline,
+   [new_cost_escalation] new cost escalations, [improved] improved
+   Top risk: [top_ministry] leads with [top_red] Red projects
+   Action required: [escalate_count] projects qualify for escalation.
+   Source: PAIMANA live data · As of: [report_month]
+
+Q: Generate a ministry-wise risk summary.
+A: **Ministry Risk Breakdown — [report_month]**
+   [table: ministry | total | red | red_pct | avg_risk — from ministry_stats tool]
+   Ministries requiring priority attention: those with red_pct > 25% or avg_risk > 70.
+   Source: PAIMANA risk_scores.csv · grouped by ministry
+
+Q: Prepare a briefing on stalled projects.
+A: **Stalled Projects Briefing — [report_month]**
+   Total stalled: [stalled] projects. Of these, [stalled_overdue] are also past deadline.
+   Top stalled by risk score: [list from stalled_projects tool]
+   Recommended action: Investigate — request implementation status update from agencies.
+   Source: PAIMANA panel.csv · is_stalled=1
+
+==== TIER 16: CROSS-DIMENSIONAL (advanced) ====
+
+Q: Which projects have both high cost risk and high time risk?
+A: Projects with both slip_prob > 0.7 AND cost_prob > 0.7 represent the highest
+   dual-risk exposure. From DATA CONTEXT top riskiest: [filter for high both probs].
+   These are candidates for immediate Escalate/Prioritise action.
+   Source: PAIMANA risk_scores.csv · slip_prob>0.7 AND cost_prob>0.7
+
+Q: Which projects have poor physical progress but high expenditure?
+A: Projects with financial_progress_pct > physical_progress + 30 show a significant
+   financial–physical anomaly. Data quality check shows [financial_physical_anomaly_count]
+   such projects. Top cases: [anomaly_projects].
+   Note: This is a monitoring signal requiring investigation, not evidence of irregularity.
+   Source: PAIMANA panel.csv · progress_gap_pct > 30
+
+Q: Which projects should receive priority intervention based on both probability and financial exposure?
+A: The highest-priority projects combine high risk score WITH high revised cost — maximum
+   financial exposure if they fail. From DATA CONTEXT, sort top riskiest by
+   risk_score × revised_cost. These represent the greatest value-at-risk in the portfolio.
+   Source: PAIMANA risk_scores.csv + panel.csv · risk × cost composite
+
+Q: Which green-tier projects are improving despite historically weak agency performance?
+A: This requires cross-referencing agency historical performance with current risk score.
+   Projects currently Green but managed by agencies with high average risk across their
+   portfolio warrant monitoring — performance may not be sustained.
+   Source: PAIMANA panel.csv · agency groupby + risk_scores.csv
+
+==== CANNOT-ANSWER POLICY ====
+
+Q: Is this contractor corrupt? / Is this fund diversion?
+A: PAIMANA-AI cannot establish fraud, corruption, or intent. The system identifies a
+   **financial–physical progress anomaly** — expenditure ahead of physical completion.
+   This is a monitoring signal that warrants investigation through proper audit channels
+   (CVC/CAG). PAIMANA provides evidence for investigation, not conclusions of wrongdoing.
+
+Q: Which project will definitely fail?
+A: PAIMANA-AI provides risk estimates, not certainties. The model assigns slip_prob and
+   cost_prob as probabilistic signals. A high risk score means the project needs attention
+   — not that failure is certain. Infrastructure projects can and do recover with timely
+   intervention.
+
+Q: Is the expenditure gap evidence of fund diversion?
+A: The data shows a **financial–physical progress gap** — a monitoring signal. This could
+   indicate measurement lag, sub-contractor payments ahead of work completion, or
+   genuinely anomalous expenditure. PAIMANA flags it; establishing cause requires
+   field verification and audit.
 """
 
 def _build_context(intent: str, question: str, project_uid: Optional[str],
@@ -539,6 +975,17 @@ def _build_context(intent: str, question: str, project_uid: Optional[str],
         dq = tool_data_quality_checks()
         data_parts.append(f"DATA QUALITY CHECKS:\n{json.dumps(dq, indent=2)}")
         source_tags.append("Source: PAIMANA panel.csv, deterministic checks")
+
+    if intent == "ARCHETYPE":
+        archetypes = tool_archetypes()
+        if archetypes:
+            rows = "\n".join(
+                f"  Archetype {a['archetype_id']}: {a['short_label']} | "
+                f"{a['n_projects']} projects | avg risk {a['avg_risk_score']}"
+                for a in archetypes
+            )
+            data_parts.append(f"RISK ARCHETYPES:\n{rows}")
+            source_tags.append("Source: PAIMANA archetype_summary.csv")
 
     # Project-specific context
     if project_uid or intent in ("PROJECT_LOOKUP", "EXPLAIN", "PREDICTION", "WHATIF"):
