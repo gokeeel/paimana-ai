@@ -147,11 +147,17 @@ export function Header({ dataAsOf = '', lastUpdated = '', notifCount = 0, userIn
         style: { height: 32, width: 'auto', objectFit: 'contain', filter: 'brightness(0) invert(1)' },
       }),
       React.createElement('div', { style: { width: 1, height: 28, background: 'rgba(255,255,255,0.25)' } }),
-      React.createElement('div', null,
-        React.createElement('div', { style: { fontSize: 11, fontWeight: 500, opacity: 0.85, whiteSpace: 'nowrap' } },
-          'Predictive Analytics & Early Warning System'),
-        React.createElement('div', { style: { fontSize: 9.5, fontStyle: 'italic', color: 'rgba(180,210,255,0.9)', whiteSpace: 'nowrap' } },
-          'From Data to Decisions. For a Stronger India.'))),
+      React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+        React.createElement('div', null,
+          React.createElement('div', { style: { fontSize: 11, fontWeight: 500, opacity: 0.85, whiteSpace: 'nowrap' } },
+            'Predictive Analytics & Early Warning System'),
+          React.createElement('div', { style: { fontSize: 9.5, fontStyle: 'italic', color: 'rgba(180,210,255,0.9)', whiteSpace: 'nowrap' } },
+            'From Data to Decisions. For a Stronger India.')),
+        React.createElement('img', {
+          src: '/data-for-dev.png',
+          alt: 'Data for Dev',
+          style: { height: 58, width: 'auto', objectFit: 'contain', marginLeft: 32 },
+        }))),
 
     // ── Right: data timestamp + bell + user ──────────────────────────────────
     React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 18, flex: 1, justifyContent: 'flex-end' } },
