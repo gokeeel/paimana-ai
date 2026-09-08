@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 from .. import main, schemas
 from ..services import scoring
-from feature_labels import FEATURE_LABELS
+from ..feature_labels import FEATURE_LABELS
 
 router = APIRouter(prefix="/api/insights", tags=["insights"])
 

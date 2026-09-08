@@ -16,10 +16,7 @@ MODEL_DATA_DIR = Path(__file__).resolve().parents[3] / "model_data"
 
 
 def _feature_label(feature: str) -> str:
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-    from feature_labels import human_label
+    from ..feature_labels import human_label
 
     return human_label(feature)
 

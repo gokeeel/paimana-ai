@@ -1,10 +1,13 @@
 """FastAPI app — loads CSV data at startup, exposes officer-facing APIs."""
 import os
 from pathlib import Path
-from dotenv import load_dotenv
 
-# Load backend/.env so GROQ_API_KEY is available to all routers
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+try:
+    from dotenv import load_dotenv
+    # Load backend/.env so GROQ_API_KEY is available to all routers
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+except ImportError:
+    pass  # On Render, env vars are injected directly — dotenv not needed
 
 import pandas as pd
 from fastapi import FastAPI

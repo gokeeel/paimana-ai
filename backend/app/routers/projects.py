@@ -3,7 +3,7 @@ from fastapi import APIRouter, Query
 import pandas as pd
 from .. import main, schemas
 from ..services import scoring
-from feature_labels import SHAP_TO_REASON, FEATURE_LABELS
+from ..feature_labels import SHAP_TO_REASON, FEATURE_LABELS
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 

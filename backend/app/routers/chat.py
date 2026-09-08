@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from .. import main
 from ..services import scoring
-from feature_labels import FEATURE_LABELS, SHAP_TO_REASON
+from ..feature_labels import FEATURE_LABELS, SHAP_TO_REASON
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
