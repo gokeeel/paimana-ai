@@ -94,8 +94,11 @@ async def load_data():
     for name in model_names:
         path = MODEL_DATA_DIR / f"{name}.joblib"
         if path.exists():
-            models[name] = joblib.load(path)
-            print(f"  OK {name}.joblib")
+            try:
+                models[name] = joblib.load(path)
+                print(f"  OK {name}.joblib")
+            except Exception as e:
+                print(f"  WARN {name}.joblib failed to load: {e}")
         else:
             print(f"  MISSING {name}.joblib NOT FOUND")
 
