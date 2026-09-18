@@ -1,14 +1,104 @@
 import React from 'react';
 import { Card } from '../../components/ds/core/Card.jsx';
+import { Badge } from '../../components/ds/core/Badge.jsx';
 import { Icon } from '../../components/ds/icons/Icon.jsx';
 import { GroupedBarChart } from '../../components/charts.jsx';
 import { analystAPI } from '../../services/api';
 import { useFetch } from '../../hooks/useFetch';
 
+function pct(x, digits = 1) { return `${(x * 100).toFixed(digits)}%`; }
+
+function ModelTrustSection({ trust }) {
+  if (!trust) return null;
+  const s = trust.schedule_risk;
+  const c = trust.cost_risk;
+  return (
+    <Card style={{ border: '1px solid var(--brand-navy)', boxShadow: 'var(--shadow-card)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+        <Icon name="shield-check" size={18} color="var(--brand-navy)" />
+        <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--brand-navy)' }}>Model Trust &amp; Validation</span>
+      </div>
+      <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 14 }}>
+        Real diagnostic results, not illustrative numbers — leakage audit, monotonicity guarantee, and
+        probability calibration for the production schedule-risk model.
+      </div>
+
+      {/* The leakage story */}
+      <div style={{ background: 'var(--bg-page)', borderRadius: 8, padding: 14, marginBottom: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand-navy)', marginBottom: 8 }}>
+          The target was rebuilt after a leakage audit caught it cheating
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ flex: 1, textAlign: 'center' }}>
+            <div style={{ fontSize: 10.5, color: 'var(--text-secondary)' }}>Old target (same-month state)</div>
+            <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--risk-critical)' }}>{s.old_retrospective_target.roc_auc.toFixed(3)}</div>
+            <div style={{ fontSize: 10, color: 'var(--risk-critical)' }}>ROC-AUC — meaningless, not a forecast</div>
+          </div>
+          <Icon name="arrow-right" size={20} color="var(--text-muted)" />
+          <div style={{ flex: 1, textAlign: 'center' }}>
+            <div style={{ fontSize: 10.5, color: 'var(--text-secondary)' }}>New target (6-month forward)</div>
+            <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--risk-stable)' }}>{s.prospective_target.temporal_holdout_roc_auc.toFixed(3)}</div>
+            <div style={{ fontSize: 10, color: 'var(--risk-stable)' }}>ROC-AUC on genuine future data</div>
+          </div>
+        </div>
+        <div style={{ fontSize: 10.5, color: 'var(--text-body)', marginTop: 10, lineHeight: 1.5 }}>
+          {s.old_retrospective_target.verdict} Leakage ablation on the new target: removing deadline-proximity
+          features changes the score by <b>{s.prospective_target.leakage_ablation_drop_deadline_proximity.toFixed(3)}</b> —
+          the signal comes from execution behaviour, not a restated calendar fact. Shuffled-label sanity check:{' '}
+          <b>{s.prospective_target.label_permutation_shuffled_auc.toFixed(3)}</b> (≈ random, as it must be).
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12 }}>
+        <div style={{ background: 'var(--info-blue-bg)', borderRadius: 8, padding: 12 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--info-blue)', marginBottom: 4 }}>Monotonic Guarantee</div>
+          <div style={{ fontSize: 10.5, color: 'var(--text-body)', lineHeight: 1.45, marginBottom: 6 }}>
+            {s.monotonic_constraint.constrained_features.length} features constrained so improving execution
+            pace can never raise predicted risk — a real anomaly the What-If simulator surfaced, now fixed
+            (4/5 sampled projects affected → 0/5).
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--info-blue)' }}>
+            Alert precision {pct(s.monotonic_constraint.precision_before, 0)} → {pct(s.monotonic_constraint.precision_after, 0)}
+          </div>
+          <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>Discrimination cost: {s.monotonic_constraint.discrimination_cost.toFixed(4)} ROC-AUC</div>
+        </div>
+
+        <div style={{ background: 'var(--info-purple-bg)', borderRadius: 8, padding: 12 }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--info-purple)', marginBottom: 4 }}>Calibrated Probabilities</div>
+          <div style={{ fontSize: 10.5, color: 'var(--text-body)', lineHeight: 1.45, marginBottom: 6 }}>
+            Sigmoid calibration chosen over isotonic after testing both — isotonic scored better on paper but
+            cost 3.2 ROC-AUC points. Sigmoid keeps discrimination and still improves calibration.
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--info-purple)' }}>
+            Brier {s.calibration.brier_before.toFixed(3)} → {s.calibration.brier_after.toFixed(3)}
+          </div>
+          <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>ROC-AUC held: {s.calibration.roc_auc_before.toFixed(3)} → {s.calibration.roc_auc_after.toFixed(3)}</div>
+        </div>
+
+        <div style={{ background: 'var(--risk-elevated-bg)', borderRadius: 8, padding: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--risk-elevated-strong)' }}>Cost-Risk Model</span>
+            <Badge tier="medium" label="Research" style={{ fontSize: 9, padding: '2px 7px' }} />
+          </div>
+          <div style={{ fontSize: 10.5, color: 'var(--text-body)', lineHeight: 1.45, marginBottom: 6 }}>
+            Same leakage fix applied to cost — structurally confirmed clean, but the true problem is hard.
+            Not wired into any officer-facing surface.
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--risk-elevated-strong)' }}>
+            Holdout {c.temporal_holdout_roc_auc.toFixed(3)} vs. CV {c.cv_roc_auc.toFixed(3)}
+          </div>
+          <div style={{ fontSize: 9.5, color: 'var(--text-muted)' }}>Precision @ 0.5: {pct(c.precision_at_threshold, 1)}</div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export default function ModelPerformance({ onBack }) {
   const { data: comparison } = useFetch(() => analystAPI.getModelComparison());
   const { data: features } = useFetch(() => analystAPI.getFeatureImportance());
   const { data: temporalEval } = useFetch(() => analystAPI.getTemporalEval());
+  const { data: trust } = useFetch(() => analystAPI.getModelTrust());
 
   if (!comparison || !features) {
     return <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-secondary)' }}>Loading...</div>;
@@ -45,6 +135,8 @@ export default function ModelPerformance({ onBack }) {
           <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Real evaluation results from a temporal holdout — model trained on earlier months, tested on later ones it never saw.</div>
         </div>
       </div>
+
+      <ModelTrustSection trust={trust} />
 
       <div style={{ display: 'flex', gap: 12 }}>
         {metricCards.map(m => (
