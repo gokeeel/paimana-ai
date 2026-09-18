@@ -6,8 +6,11 @@ data (panel.csv, risk_scores.csv, the 5 joblib files) are populated; the
 other 7 stay empty (see spec: docs/superpowers/specs/2026-09-18-db-layer-design.md).
 """
 import csv
+import hashlib
+from datetime import datetime, timezone
+from pathlib import Path
 
-from backend.app.db.models import Project, ProjectSnapshot, ProgressSnapshot
+from backend.app.db.models import ModelVersion, Prediction, Project, ProjectSnapshot, ProgressSnapshot
 
 
 def _to_float(value):
@@ -71,3 +74,50 @@ def seed_projects_and_snapshots(session, panel_csv_path: str) -> dict:
         "project_snapshots": len(rows),
         "progress_snapshots": len(rows),
     }
+
+
+MODEL_FILE_STEMS = [
+    "model1_slippage_clf", "model1_slippage_reg",
+    "model2_cost_clf", "model2_cost_q50", "model2_cost_q90",
+]
+
+
+def seed_model_versions(session, model_data_dir: str) -> int:
+    count = 0
+    for name in MODEL_FILE_STEMS:
+        path = Path(model_data_dir) / f"{name}.joblib"
+        if not path.exists():
+            continue
+        sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        mtime = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc).isoformat()
+        session.add(ModelVersion(
+            name=name,
+            file_path=str(path),
+            file_sha256=sha256,
+            file_mtime=mtime,
+        ))
+        count += 1
+    session.commit()
+    return count
+
+
+def seed_predictions(session, risk_scores_csv_path: str) -> int:
+    with open(risk_scores_csv_path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    for row in rows:
+        session.add(Prediction(
+            uid=row["uid"],
+            report_month=row["report_month"],
+            risk_score=_to_float(row.get("risk_score")),
+            risk_tier=row.get("risk_tier"),
+            risk_score_delta=_to_float(row.get("risk_score_delta")),
+            slip_prob=_to_float(row.get("slip_prob")),
+            cost_prob=_to_float(row.get("cost_prob")),
+            slip_months_pred=_to_float(row.get("slip_months_pred")),
+            cost_q50_pred=_to_float(row.get("cost_q50_pred")),
+            cost_q90_pred=_to_float(row.get("cost_q90_pred")),
+            alert_type=row.get("alert_type") or None,
+        ))
+    session.commit()
+    return len(rows)
