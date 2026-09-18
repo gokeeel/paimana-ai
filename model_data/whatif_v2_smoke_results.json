@@ -4,41 +4,41 @@
     "project_name": "Rehabilitation and upgradation of 2 lane with paved shoulder from existing km. 195.175 to km. 220.000 Design Chainage km71.300 to Km. 95.947 Excluding existing chainage Km 200.300 to Km 202.400 Design chainage Km 76.400 to Km 78.400 on Dharasu to Yamunotri Road of NH- 134 Old NH-94",
     "scenarios": {
       "no_change": {
-        "baseline_probability_6m": 0.721,
-        "projected_probability_6m": 0.721,
+        "baseline_probability_6m": 0.4209,
+        "projected_probability_6m": 0.4209,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "pace_up_50": {
-        "baseline_probability_6m": 0.721,
-        "projected_probability_6m": 0.718,
-        "delta": -0.0031,
+        "baseline_probability_6m": 0.4209,
+        "projected_probability_6m": 0.4073,
+        "delta": -0.0136,
         "unmodeled_adjustments": []
       },
       "pace_up_100": {
-        "baseline_probability_6m": 0.721,
-        "projected_probability_6m": 0.8006,
-        "delta": 0.0796,
+        "baseline_probability_6m": 0.4209,
+        "projected_probability_6m": 0.3897,
+        "delta": -0.0312,
         "unmodeled_adjustments": []
       },
       "cost_down_50": {
-        "baseline_probability_6m": 0.721,
-        "projected_probability_6m": 0.721,
+        "baseline_probability_6m": 0.4209,
+        "projected_probability_6m": 0.4209,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "land_up_50_unmodeled": {
-        "baseline_probability_6m": 0.721,
-        "projected_probability_6m": 0.721,
+        "baseline_probability_6m": 0.4209,
+        "projected_probability_6m": 0.4209,
         "delta": 0.0,
         "unmodeled_adjustments": [
           "improve_land_acquisition_pct"
         ]
       },
       "pace_and_cost_combined": {
-        "baseline_probability_6m": 0.721,
-        "projected_probability_6m": 0.718,
-        "delta": -0.0031,
+        "baseline_probability_6m": 0.4209,
+        "projected_probability_6m": 0.4073,
+        "delta": -0.0136,
         "unmodeled_adjustments": []
       }
     }
@@ -48,41 +48,41 @@
     "project_name": "JHANJRA EXPANSION UG",
     "scenarios": {
       "no_change": {
-        "baseline_probability_6m": 0.5038,
-        "projected_probability_6m": 0.5038,
+        "baseline_probability_6m": 0.5093,
+        "projected_probability_6m": 0.5093,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "pace_up_50": {
-        "baseline_probability_6m": 0.5038,
-        "projected_probability_6m": 0.5096,
-        "delta": 0.0058,
+        "baseline_probability_6m": 0.5093,
+        "projected_probability_6m": 0.5068,
+        "delta": -0.0025,
         "unmodeled_adjustments": []
       },
       "pace_up_100": {
-        "baseline_probability_6m": 0.5038,
-        "projected_probability_6m": 0.6272,
-        "delta": 0.1234,
+        "baseline_probability_6m": 0.5093,
+        "projected_probability_6m": 0.501,
+        "delta": -0.0083,
         "unmodeled_adjustments": []
       },
       "cost_down_50": {
-        "baseline_probability_6m": 0.5038,
-        "projected_probability_6m": 0.5038,
+        "baseline_probability_6m": 0.5093,
+        "projected_probability_6m": 0.5093,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "land_up_50_unmodeled": {
-        "baseline_probability_6m": 0.5038,
-        "projected_probability_6m": 0.5038,
+        "baseline_probability_6m": 0.5093,
+        "projected_probability_6m": 0.5093,
         "delta": 0.0,
         "unmodeled_adjustments": [
           "improve_land_acquisition_pct"
         ]
       },
       "pace_and_cost_combined": {
-        "baseline_probability_6m": 0.5038,
-        "projected_probability_6m": 0.5096,
-        "delta": 0.0058,
+        "baseline_probability_6m": 0.5093,
+        "projected_probability_6m": 0.5068,
+        "delta": -0.0025,
         "unmodeled_adjustments": []
       }
     }
@@ -92,41 +92,41 @@
     "project_name": "Realignment of Rudrapur-Kathgodam Section of NH-87 New NH-109 From Design Chainage 000 Existing Chainage Km.54050 To Design Chainage 7875 Existing Chainage Km.61550 Due To Proposed Expansion Of Pantnagar Airport in the state of Uttarakhand.",
     "scenarios": {
       "no_change": {
-        "baseline_probability_6m": 0.0003,
-        "projected_probability_6m": 0.0003,
+        "baseline_probability_6m": 0.0238,
+        "projected_probability_6m": 0.0238,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "pace_up_50": {
-        "baseline_probability_6m": 0.0003,
-        "projected_probability_6m": 0.0003,
-        "delta": 0.0,
+        "baseline_probability_6m": 0.0238,
+        "projected_probability_6m": 0.0231,
+        "delta": -0.0007,
         "unmodeled_adjustments": []
       },
       "pace_up_100": {
-        "baseline_probability_6m": 0.0003,
-        "projected_probability_6m": 0.0003,
-        "delta": 0.0001,
+        "baseline_probability_6m": 0.0238,
+        "projected_probability_6m": 0.0221,
+        "delta": -0.0017,
         "unmodeled_adjustments": []
       },
       "cost_down_50": {
-        "baseline_probability_6m": 0.0003,
-        "projected_probability_6m": 0.0003,
+        "baseline_probability_6m": 0.0238,
+        "projected_probability_6m": 0.0238,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "land_up_50_unmodeled": {
-        "baseline_probability_6m": 0.0003,
-        "projected_probability_6m": 0.0003,
+        "baseline_probability_6m": 0.0238,
+        "projected_probability_6m": 0.0238,
         "delta": 0.0,
         "unmodeled_adjustments": [
           "improve_land_acquisition_pct"
         ]
       },
       "pace_and_cost_combined": {
-        "baseline_probability_6m": 0.0003,
-        "projected_probability_6m": 0.0003,
-        "delta": 0.0,
+        "baseline_probability_6m": 0.0238,
+        "projected_probability_6m": 0.0231,
+        "delta": -0.0007,
         "unmodeled_adjustments": []
       }
     }
@@ -136,41 +136,41 @@
     "project_name": "Construction of Shopian Bypass on NH-444 taking off from existing chainage Km 36500 and re-joining at km 47588 of existing Chainage New Design Ch. From km 28000 to km 36925 as 2- lane with paved shoulder in the UT of Jammu & Kashmir on EPC mode.",
     "scenarios": {
       "no_change": {
-        "baseline_probability_6m": 0.648,
-        "projected_probability_6m": 0.648,
+        "baseline_probability_6m": 0.4582,
+        "projected_probability_6m": 0.4582,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "pace_up_50": {
-        "baseline_probability_6m": 0.648,
-        "projected_probability_6m": 0.6852,
-        "delta": 0.0372,
+        "baseline_probability_6m": 0.4582,
+        "projected_probability_6m": 0.4197,
+        "delta": -0.0384,
         "unmodeled_adjustments": []
       },
       "pace_up_100": {
-        "baseline_probability_6m": 0.648,
-        "projected_probability_6m": 0.6566,
-        "delta": 0.0086,
+        "baseline_probability_6m": 0.4582,
+        "projected_probability_6m": 0.409,
+        "delta": -0.0491,
         "unmodeled_adjustments": []
       },
       "cost_down_50": {
-        "baseline_probability_6m": 0.648,
-        "projected_probability_6m": 0.648,
+        "baseline_probability_6m": 0.4582,
+        "projected_probability_6m": 0.4582,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "land_up_50_unmodeled": {
-        "baseline_probability_6m": 0.648,
-        "projected_probability_6m": 0.648,
+        "baseline_probability_6m": 0.4582,
+        "projected_probability_6m": 0.4582,
         "delta": 0.0,
         "unmodeled_adjustments": [
           "improve_land_acquisition_pct"
         ]
       },
       "pace_and_cost_combined": {
-        "baseline_probability_6m": 0.648,
-        "projected_probability_6m": 0.6852,
-        "delta": 0.0372,
+        "baseline_probability_6m": 0.4582,
+        "projected_probability_6m": 0.4197,
+        "delta": -0.0384,
         "unmodeled_adjustments": []
       }
     }
@@ -180,41 +180,41 @@
     "project_name": "Development to 4-lane with paved shoulder for the road section Talwandi Sabo- Raman road to refinery Road junction with Bathinda Dabwali Road of NH-254 from existing Km 131.600 to Km 155.650 Design Km 131600 to km 155600 in the State of Punjab. Job No NH-254-PB-2022-23-565",
     "scenarios": {
       "no_change": {
-        "baseline_probability_6m": 0.9997,
-        "projected_probability_6m": 0.9997,
+        "baseline_probability_6m": 0.9897,
+        "projected_probability_6m": 0.9897,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "pace_up_50": {
-        "baseline_probability_6m": 0.9997,
-        "projected_probability_6m": 0.9997,
-        "delta": -0.0,
+        "baseline_probability_6m": 0.9897,
+        "projected_probability_6m": 0.9884,
+        "delta": -0.0013,
         "unmodeled_adjustments": []
       },
       "pace_up_100": {
-        "baseline_probability_6m": 0.9997,
-        "projected_probability_6m": 0.9998,
-        "delta": 0.0001,
+        "baseline_probability_6m": 0.9897,
+        "projected_probability_6m": 0.9867,
+        "delta": -0.0031,
         "unmodeled_adjustments": []
       },
       "cost_down_50": {
-        "baseline_probability_6m": 0.9997,
-        "projected_probability_6m": 0.9997,
+        "baseline_probability_6m": 0.9897,
+        "projected_probability_6m": 0.9897,
         "delta": 0.0,
         "unmodeled_adjustments": []
       },
       "land_up_50_unmodeled": {
-        "baseline_probability_6m": 0.9997,
-        "projected_probability_6m": 0.9997,
+        "baseline_probability_6m": 0.9897,
+        "projected_probability_6m": 0.9897,
         "delta": 0.0,
         "unmodeled_adjustments": [
           "improve_land_acquisition_pct"
         ]
       },
       "pace_and_cost_combined": {
-        "baseline_probability_6m": 0.9997,
-        "projected_probability_6m": 0.9997,
-        "delta": -0.0,
+        "baseline_probability_6m": 0.9897,
+        "projected_probability_6m": 0.9884,
+        "delta": -0.0013,
         "unmodeled_adjustments": []
       }
     }
