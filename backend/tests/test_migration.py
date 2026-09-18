@@ -4,6 +4,8 @@ from pathlib import Path
 
 from sqlalchemy import create_engine, inspect
 
+from backend.tests.test_models import EXPECTED_TABLES
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -22,5 +24,5 @@ def test_alembic_upgrade_head_creates_all_tables(tmp_path):
     engine = create_engine(db_url)
     inspector = inspect(engine)
     tables = set(inspector.get_table_names())
-    assert {"projects", "project_snapshots", "predictions", "milestones"}.issubset(tables)
+    assert EXPECTED_TABLES.issubset(tables)
     engine.dispose()

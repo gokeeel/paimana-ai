@@ -30,6 +30,8 @@ def test_main_seeds_all_data_backed_tables_and_leaves_others_empty(test_engine, 
     assert summary["progress_snapshots"] > 0
     assert summary["predictions"] > 0
     assert summary["model_versions"] == 5
+    assert summary["ingestion_runs"] == 2
+    assert summary["data_quality_checks"] == 4
     assert db_session.query(Project).count() == summary["projects"]
     assert db_session.query(ProjectSnapshot).count() == summary["project_snapshots"]
     assert db_session.query(ProgressSnapshot).count() == summary["progress_snapshots"]

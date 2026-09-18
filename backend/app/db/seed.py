@@ -11,7 +11,11 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.app.db.models import Alert, DataQualityCheck, IngestionRun, ModelVersion, Prediction, Project, ProjectSnapshot, ProgressSnapshot, Revision
+from backend.app.db.models import (
+    Alert, Clearance, DataQualityCheck, EvidenceDocument, IngestionRun,
+    Intervention, LandRow, Milestone, ModelVersion, PmgIssue, Prediction,
+    Project, ProjectSnapshot, ProgressSnapshot, Revision, Tender,
+)
 
 
 def _to_float(value):
@@ -126,14 +130,55 @@ def seed_predictions(session, risk_scores_csv_path: str) -> int:
 
 REVISION_FIELDS = ["revised_cost", "latest_cost", "anticipated_cost", "revised_doc", "anticipated_doc"]
 
+# Mirrors backend/app/routers/alerts.py's ALERT_TYPE_NORMALISE + fallback-derivation
+# logic, so the seeded alerts table matches what the live CSV-driven API reports.
+ALERT_TYPE_NORMALISE = {
+    "Rapidly Deteriorating": "Rapidly Deteriorating",
+    "Newly At Risk":         "Newly at Risk",
+    "Newly at Risk":         "Newly at Risk",
+    "Stalled and Overdue":   "Stalled / Overdue",
+    "Stalled / Overdue":     "Stalled / Overdue",
+    "High Cost Escalation Risk": "High Cost Escalation Risk",
+}
 
-def seed_alerts(session, risk_scores_csv_path: str) -> int:
+
+def _latest_panel_by_uid(panel_csv_path: str) -> dict:
+    with open(panel_csv_path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        return {}
+    latest_month = max(r["report_month"] for r in rows)
+    return {r["uid"]: r for r in rows if r["report_month"] == latest_month}
+
+
+def _derive_alert_type(row: dict, panel_by_uid: dict) -> str:
+    raw_alert = (row.get("alert_type") or "").strip()
+    if raw_alert:
+        return ALERT_TYPE_NORMALISE.get(raw_alert, raw_alert)
+
+    delta = _to_float(row.get("risk_score_delta")) or 0
+    cost_prob = _to_float(row.get("cost_prob")) or 0
+    panel_row = panel_by_uid.get(row["uid"])
+    is_stalled = int(_to_float(panel_row.get("is_stalled")) or 0) if panel_row else 0
+    is_past = int(_to_float(panel_row.get("is_past_orig_doc")) or 0) if panel_row else 0
+
+    if delta > 15:
+        return "Rapidly Deteriorating"
+    if cost_prob > 0.75:
+        return "High Cost Escalation Risk"
+    if is_stalled and is_past:
+        return "Stalled / Overdue"
+    return ""
+
+
+def seed_alerts(session, risk_scores_csv_path: str, panel_csv_path: str) -> int:
     with open(risk_scores_csv_path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
+    panel_by_uid = _latest_panel_by_uid(panel_csv_path)
 
     count = 0
     for row in rows:
-        alert_type = (row.get("alert_type") or "").strip()
+        alert_type = _derive_alert_type(row, panel_by_uid)
         if not alert_type:
             continue
         session.add(Alert(
@@ -193,11 +238,6 @@ def log_ingestion_run(session, source: str, row_count: int, checks: list) -> Ing
     return run
 
 
-from backend.app.db.models import (
-    Clearance, EvidenceDocument, Intervention, LandRow, Milestone, PmgIssue,
-    Tender,
-)
-
 ALL_TABLES_IN_FK_SAFE_DELETE_ORDER = [
     DataQualityCheck, IngestionRun, Intervention, EvidenceDocument,
     PmgIssue, Tender, Clearance, LandRow, Milestone, Revision, Alert,
@@ -211,26 +251,33 @@ def _truncate_all(session):
     session.commit()
 
 
+def _count_null_uids(csv_path: str) -> int:
+    with open(csv_path, encoding="utf-8") as f:
+        return sum(1 for row in csv.DictReader(f) if not (row.get("uid") or "").strip())
+
+
 def main(panel_csv_path: str, risk_scores_csv_path: str, model_data_dir: str, session) -> dict:
     _truncate_all(session)
 
     project_counts = seed_projects_and_snapshots(session, panel_csv_path)
     model_count = seed_model_versions(session, model_data_dir)
     prediction_count = seed_predictions(session, risk_scores_csv_path)
-    alert_count = seed_alerts(session, risk_scores_csv_path)
+    alert_count = seed_alerts(session, risk_scores_csv_path, panel_csv_path)
     revision_count = seed_revisions(session, panel_csv_path)
 
-    log_ingestion_run(
-        session, source="panel.csv", row_count=project_counts["project_snapshots"],
-        checks=[
-            ("row_count_positive", project_counts["project_snapshots"] > 0, f"{project_counts['project_snapshots']} rows"),
-            ("uid_not_null", True, "uid is required by CSV schema"),
-        ],
-    )
-    log_ingestion_run(
-        session, source="risk_scores.csv", row_count=prediction_count,
-        checks=[("row_count_positive", prediction_count > 0, f"{prediction_count} rows")],
-    )
+    panel_null_uids = _count_null_uids(panel_csv_path)
+    panel_checks = [
+        ("row_count_positive", project_counts["project_snapshots"] > 0, f"{project_counts['project_snapshots']} rows"),
+        ("uid_not_null", panel_null_uids == 0, f"{panel_null_uids} rows with null/empty uid"),
+    ]
+    log_ingestion_run(session, source="panel.csv", row_count=project_counts["project_snapshots"], checks=panel_checks)
+
+    risk_null_uids = _count_null_uids(risk_scores_csv_path)
+    risk_checks = [
+        ("row_count_positive", prediction_count > 0, f"{prediction_count} rows"),
+        ("uid_not_null", risk_null_uids == 0, f"{risk_null_uids} rows with null/empty uid"),
+    ]
+    log_ingestion_run(session, source="risk_scores.csv", row_count=prediction_count, checks=risk_checks)
 
     return {
         "projects": project_counts["projects"],
@@ -240,17 +287,17 @@ def main(panel_csv_path: str, risk_scores_csv_path: str, model_data_dir: str, se
         "model_versions": model_count,
         "alerts": alert_count,
         "revisions": revision_count,
+        "ingestion_runs": 2,
+        "data_quality_checks": len(panel_checks) + len(risk_checks),
     }
 
 
 if __name__ == "__main__":  # pragma: no cover
-    from pathlib import Path as _Path
-
-    from backend.app.db.session import SessionLocal
     from backend.app.db.models import Base
+    from backend.app.db.session import SessionLocal
     from backend.app.db.session import engine as _engine
 
-    _repo_root = _Path(__file__).resolve().parents[3]
+    _repo_root = Path(__file__).resolve().parents[3]
     Base.metadata.create_all(_engine)
     _session = SessionLocal()
     try:
