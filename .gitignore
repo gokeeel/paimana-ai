@@ -28,3 +28,6 @@ data-for-dev.png
 
 # Git worktrees (superpowers subagent-driven-development)
 .worktrees/
+
+# Local SQLite dev/test DBs
+*.db
