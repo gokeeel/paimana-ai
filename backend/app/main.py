@@ -94,6 +94,7 @@ async def load_data():
         "model2_cost_clf",
         "model2_cost_q50",
         "model2_cost_q90",
+        "model1_schedule_risk_6m",
     ]
     for name in model_names:
         path = MODEL_DATA_DIR / f"{name}.joblib"

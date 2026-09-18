@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 import pandas as pd
 import numpy as np
 from .. import main, schemas
-from ..services import scoring
+from ..services import scoring, whatif_v2
 from ..feature_labels import FEATURE_LABELS
 
 router = APIRouter(prefix="/api/insights", tags=["insights"])
@@ -49,6 +49,24 @@ def what_if_simulator(req: schemas.WhatIfRequest):
         projected_delay_months=projected_delay,
         delay_delta=projected_delay - original_delay,
     )
+
+
+@router.post("/whatif-v2", response_model=schemas.WhatIfV2Result)
+def what_if_simulator_v2(req: schemas.WhatIfRequest):
+    """Returns: model-based counterfactual — re-runs model1_schedule_risk_6m on adjusted
+    features instead of applying a fixed point-reduction to the output score (see /whatif).
+    Additive: does not replace /whatif, which the frontend still calls."""
+    model = main.models.get("model1_schedule_risk_6m")
+    if model is None:
+        raise HTTPException(status_code=503, detail="model1_schedule_risk_6m not loaded")
+
+    latest_panel = scoring.latest_panel()
+    panel_row = latest_panel[latest_panel["uid"] == req.uid]
+    if panel_row.empty:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    result = whatif_v2.run_whatif_v2(model, panel_row.iloc[0], req.adjustments)
+    return schemas.WhatIfV2Result(**result)
 
 
 @router.get("/similar-projects/{uid}", response_model=schemas.SimilarProjectList)
