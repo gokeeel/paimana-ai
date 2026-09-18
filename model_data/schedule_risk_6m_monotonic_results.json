@@ -1,0 +1,137 @@
+{
+  "horizon_months": 6,
+  "train_cutoff": "2024-12",
+  "monotonic_constraints": {
+    "physical_progress": -1,
+    "progress_velocity_3m": -1,
+    "d_physical_progress": -1,
+    "is_stalled": 1,
+    "cost_revision_to_date_pct": 1
+  },
+  "train_vs_cv_gap": {
+    "per_fold": [
+      {
+        "fold": 1,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9810857769920136,
+        "gap": 0.018914223007986397
+      },
+      {
+        "fold": 2,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9850733086027204,
+        "gap": 0.014926691397279646
+      },
+      {
+        "fold": 3,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9847494239631336,
+        "gap": 0.015250576036866414
+      },
+      {
+        "fold": 4,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9805678585046784,
+        "gap": 0.019432141495321575
+      },
+      {
+        "fold": 5,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9845055887440224,
+        "gap": 0.015494411255977614
+      }
+    ],
+    "mean_train_roc_auc": 1.0,
+    "mean_val_roc_auc": 0.9831963913613138,
+    "mean_gap": 0.01680360863868633,
+    "std_val_roc_auc": 0.0019500053525364248
+  },
+  "leakage_ablation": {
+    "all_features": {
+      "n_features": 38,
+      "cv_roc_auc_mean": 0.9831963913613138
+    },
+    "no_deadline_proximity": {
+      "n_features": 36,
+      "cv_roc_auc_mean": 0.9831963913613138
+    },
+    "sanction_time_only": {
+      "n_features": 24,
+      "cv_roc_auc_mean": 0.8477024831957314
+    },
+    "drop_no_deadline_proximity": 0.0,
+    "drop_sanction_only": 0.13549390816558238
+  },
+  "temporal_holdout": {
+    "train_rows": 2684,
+    "test_rows": 3688,
+    "test_roc_auc": 0.9318768168604651,
+    "test_base_rate": 0.3470715835140998,
+    "train_base_rate": 0.3830104321907601
+  },
+  "lead_time": {
+    "threshold": 0.5,
+    "n_test": 3688,
+    "n_alerted": 2222,
+    "n_true_positive_alerts": 1250,
+    "precision_at_threshold": 0.5625562556255626,
+    "note": "lead time bounded by horizon design (<=6 months); exact crossing month not tracked by this label"
+  },
+  "calibration": {
+    "buckets": [
+      {
+        "mean_pred": 5.668961043784062e-05,
+        "observed_rate": 0.0,
+        "n": 369
+      },
+      {
+        "mean_pred": 0.00020098831275593344,
+        "observed_rate": 0.013550135501355014,
+        "n": 369
+      },
+      {
+        "mean_pred": 0.25695955047725394,
+        "observed_rate": 0.051490514905149054,
+        "n": 369
+      },
+      {
+        "mean_pred": 0.4390540950504368,
+        "observed_rate": 0.016304347826086956,
+        "n": 368
+      },
+      {
+        "mean_pred": 0.5900258369313047,
+        "observed_rate": 0.03513513513513514,
+        "n": 370
+      },
+      {
+        "mean_pred": 0.9104610286870866,
+        "observed_rate": 0.35597826086956524,
+        "n": 368
+      },
+      {
+        "mean_pred": 0.9996143232285356,
+        "observed_rate": 0.5,
+        "n": 368
+      },
+      {
+        "mean_pred": 0.9998083649514926,
+        "observed_rate": 0.7073170731707317,
+        "n": 369
+      },
+      {
+        "mean_pred": 0.9998808700691334,
+        "observed_rate": 0.8401084010840109,
+        "n": 369
+      },
+      {
+        "mean_pred": 0.9999302388456274,
+        "observed_rate": 0.9512195121951219,
+        "n": 369
+      }
+    ]
+  },
+  "label_permutation": {
+    "shuffled_cv_roc_auc_mean": 0.4971011031485412
+  }
+}
