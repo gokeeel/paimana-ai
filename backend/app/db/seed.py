@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.app.db.models import Alert, ModelVersion, Prediction, Project, ProjectSnapshot, ProgressSnapshot, Revision
+from backend.app.db.models import Alert, DataQualityCheck, IngestionRun, ModelVersion, Prediction, Project, ProjectSnapshot, ProgressSnapshot, Revision
 
 
 def _to_float(value):
@@ -174,3 +174,20 @@ def seed_revisions(session, panel_csv_path: str) -> int:
                     count += 1
     session.commit()
     return count
+
+
+def log_ingestion_run(session, source: str, row_count: int, checks: list) -> IngestionRun:
+    outcome = "pass" if all(passed for _, passed, _ in checks) else "fail"
+    run = IngestionRun(source=source, row_count=row_count, validation_outcome=outcome)
+    session.add(run)
+    session.flush()  # assigns run.id before we reference it below
+
+    for check_name, passed, detail in checks:
+        session.add(DataQualityCheck(
+            ingestion_run_id=run.id,
+            check_name=check_name,
+            passed=passed,
+            detail=detail,
+        ))
+    session.commit()
+    return run
