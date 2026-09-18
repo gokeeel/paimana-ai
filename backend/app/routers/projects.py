@@ -1,11 +1,18 @@
 """Projects list and detail endpoints — CSV/pandas driven."""
+import os
+
 from fastapi import APIRouter, Query
 import pandas as pd
 from .. import main, schemas
-from ..services import scoring
+from ..services import scoring, db_projects
 from ..feature_labels import SHAP_TO_REASON, FEATURE_LABELS
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
+
+# Proof-of-concept flag for the DB layer cutover (list endpoint only) — see
+# docs/superpowers/specs/2026-09-18-db-cutover-poc-design.md. Off by default: every other
+# endpoint, and this one unless explicitly flagged, reads pandas/CSV exactly as before.
+PROJECTS_LIST_FROM_DB = os.environ.get("PROJECTS_LIST_FROM_DB", "").lower() in ("1", "true", "yes")
 
 
 @router.get("", response_model=schemas.ProjectList)
@@ -23,6 +30,15 @@ def list_projects(
     search: str = None,
 ):
     """Returns: Paginated, filterable, sortable project list."""
+    if PROJECTS_LIST_FROM_DB:
+        result = db_projects.list_projects_from_db(
+            page=page, page_size=page_size, sort_by=sort_by, sort_order=sort_order,
+            ministry=ministry, sector=sector, state=state, risk_tier=risk_tier,
+            cost_min=cost_min, cost_max=cost_max, search=search,
+        )
+        projects = [schemas.ProjectItem(**row) for row in result["rows"]]
+        return schemas.ProjectList(total=result["total"], page=page, page_size=page_size, projects=projects)
+
     latest = scoring.latest_risk_scores().copy()
     if latest.empty:
         return schemas.ProjectList(total=0, page=page, page_size=page_size, projects=[])
