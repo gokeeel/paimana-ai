@@ -24,7 +24,6 @@ frontend/.env
 .vscode/
 .snapshots/
 *.log
-data-for-dev.png
 
 # Git worktrees (superpowers subagent-driven-development)
 .worktrees/
