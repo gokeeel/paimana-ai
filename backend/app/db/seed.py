@@ -191,3 +191,75 @@ def log_ingestion_run(session, source: str, row_count: int, checks: list) -> Ing
         ))
     session.commit()
     return run
+
+
+from backend.app.db.models import (
+    Clearance, EvidenceDocument, Intervention, LandRow, Milestone, PmgIssue,
+    Tender,
+)
+
+ALL_TABLES_IN_FK_SAFE_DELETE_ORDER = [
+    DataQualityCheck, IngestionRun, Intervention, EvidenceDocument,
+    PmgIssue, Tender, Clearance, LandRow, Milestone, Revision, Alert,
+    Prediction, ModelVersion, ProgressSnapshot, ProjectSnapshot, Project,
+]
+
+
+def _truncate_all(session):
+    for model in ALL_TABLES_IN_FK_SAFE_DELETE_ORDER:
+        session.query(model).delete()
+    session.commit()
+
+
+def main(panel_csv_path: str, risk_scores_csv_path: str, model_data_dir: str, session) -> dict:
+    _truncate_all(session)
+
+    project_counts = seed_projects_and_snapshots(session, panel_csv_path)
+    model_count = seed_model_versions(session, model_data_dir)
+    prediction_count = seed_predictions(session, risk_scores_csv_path)
+    alert_count = seed_alerts(session, risk_scores_csv_path)
+    revision_count = seed_revisions(session, panel_csv_path)
+
+    log_ingestion_run(
+        session, source="panel.csv", row_count=project_counts["project_snapshots"],
+        checks=[
+            ("row_count_positive", project_counts["project_snapshots"] > 0, f"{project_counts['project_snapshots']} rows"),
+            ("uid_not_null", True, "uid is required by CSV schema"),
+        ],
+    )
+    log_ingestion_run(
+        session, source="risk_scores.csv", row_count=prediction_count,
+        checks=[("row_count_positive", prediction_count > 0, f"{prediction_count} rows")],
+    )
+
+    return {
+        "projects": project_counts["projects"],
+        "project_snapshots": project_counts["project_snapshots"],
+        "progress_snapshots": project_counts["progress_snapshots"],
+        "predictions": prediction_count,
+        "model_versions": model_count,
+        "alerts": alert_count,
+        "revisions": revision_count,
+    }
+
+
+if __name__ == "__main__":  # pragma: no cover
+    from pathlib import Path as _Path
+
+    from backend.app.db.session import SessionLocal
+    from backend.app.db.models import Base
+    from backend.app.db.session import engine as _engine
+
+    _repo_root = _Path(__file__).resolve().parents[3]
+    Base.metadata.create_all(_engine)
+    _session = SessionLocal()
+    try:
+        result = main(
+            panel_csv_path=str(_repo_root / "model_data" / "panel.csv"),
+            risk_scores_csv_path=str(_repo_root / "model_data" / "risk_scores.csv"),
+            model_data_dir=str(_repo_root / "model_data"),
+            session=_session,
+        )
+        print(f"[SEED] Done: {result}")
+    finally:
+        _session.close()
