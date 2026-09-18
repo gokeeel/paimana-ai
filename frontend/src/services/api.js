@@ -61,6 +61,13 @@ export const insightsAPI = {
     method: 'POST',
     body: JSON.stringify({ uid, adjustments }),
   }),
+  // Model-based counterfactual (re-runs model1_schedule_risk_6m on adjusted features) —
+  // additive alongside whatIf(), which stays on the legacy heuristic.
+  whatIfV2: (uid, adjustments) => fetchAPI('/api/insights/whatif-v2', {
+    method: 'POST',
+    body: JSON.stringify({ uid, adjustments }),
+  }),
+  getProspectiveRisk: (uid) => fetchAPI(`/api/insights/prospective-risk/${uid}`),
   getSimilarProjects: (uid, limit = 5) => fetchAPI(`/api/insights/similar-projects/${uid}?limit=${limit}`),
   getTopRiskFactors: () => fetchAPI('/api/insights/top-risk-factors'),
   getShapGlobal: () => fetchAPI('/api/insights/shap-global'),

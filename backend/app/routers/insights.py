@@ -69,6 +69,38 @@ def what_if_simulator_v2(req: schemas.WhatIfRequest):
     return schemas.WhatIfV2Result(**result)
 
 
+@router.get("/prospective-risk/{uid}", response_model=schemas.ProspectiveRiskResult)
+def get_prospective_risk(uid: str):
+    """Returns: model1_schedule_risk_6m's own probability that this project crosses its
+    schedule threshold within 6 months, with no adjustments applied (the baseline case of
+    whatif-v2). This is the model built in the ML correctness sub-project — not currently
+    surfaced anywhere else in the API."""
+    model = main.models.get("model1_schedule_risk_6m")
+    if model is None:
+        raise HTTPException(status_code=503, detail="model1_schedule_risk_6m not loaded")
+
+    latest_panel = scoring.latest_panel()
+    panel_row = latest_panel[latest_panel["uid"] == uid]
+    if panel_row.empty:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    row = panel_row.iloc[0]
+    if int(row.get("is_past_orig_doc", 0)) == 1:
+        return schemas.ProspectiveRiskResult(
+            applicable=False,
+            probability_6m=None,
+            note="Project is already past its original completion date — the 6-month "
+                 "crossing forecast does not apply to projects that have already crossed.",
+        )
+
+    result = whatif_v2.run_whatif_v2(model, row, {})
+    return schemas.ProspectiveRiskResult(
+        applicable=True,
+        probability_6m=result["baseline_probability_6m"],
+        note=None,
+    )
+
+
 @router.get("/similar-projects/{uid}", response_model=schemas.SimilarProjectList)
 def get_similar_projects(uid: str, limit: int = 5):
     """Returns: Similar projects for benchmarking."""

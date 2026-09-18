@@ -11,6 +11,7 @@ import { useFetch } from '../../hooks/useFetch';
 import { toBadgeTier } from '../../utils/riskTier';
 import { realRiskScoreSeries } from '../../utils/history';
 import ProjectSearchDropdown from '../../components/ProjectSearchDropdown.jsx';
+import { INTEGRATION_DOMAINS } from '../../data/integrationDomains';
 
 export default function ProjectRiskAnalysis({ onNavigate }) {
   const [selectedUid, setSelectedUid] = useState(null);
@@ -25,6 +26,7 @@ export default function ProjectRiskAnalysis({ onNavigate }) {
   const { data: history } = useFetch(() => (selectedUid ? projectsAPI.getHistory(selectedUid) : Promise.resolve(null)), [selectedUid]);
   const { data: similar } = useFetch(() => (selectedUid ? insightsAPI.getSimilarProjects(selectedUid, 5) : Promise.resolve(null)), [selectedUid]);
   const { data: shapGlobal } = useFetch(() => insightsAPI.getShapGlobal());
+  const { data: prospective } = useFetch(() => (selectedUid ? insightsAPI.getProspectiveRisk(selectedUid) : Promise.resolve(null)), [selectedUid]);
 
   function handleSelect(p) {
     setSelectedProject(p);
@@ -118,6 +120,47 @@ export default function ProjectRiskAnalysis({ onNavigate }) {
           </div>
         ))}
       </Card>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 16 }}>
+        <Card title="Prospective Schedule Risk (6-Month, Model-Based)">
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 10 }}>
+            model1_schedule_risk_6m's own forecast — probability this project crosses its
+            original schedule within the next 6 months, from current execution features.
+            Independent of the legacy What-If heuristic below.
+          </div>
+          {!prospective ? (
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Loading…</div>
+          ) : !prospective.applicable ? (
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{prospective.note}</div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+              <span style={{ fontSize: 28, fontWeight: 700, color: prospective.probability_6m >= 0.5 ? 'var(--risk-critical)' : 'var(--risk-stable)' }}>
+                {(prospective.probability_6m * 100).toFixed(1)}%
+              </span>
+              <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>chance of crossing schedule within 6 months</span>
+            </div>
+          )}
+        </Card>
+
+        <Card title="Data Integration Status">
+          <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 10 }}>
+            Which PAIMANA-CRIP data domains feed this analysis today vs. what's still pending
+            integration — shown here rather than left unstated (PRD §12.1).
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 14px' }}>
+            {INTEGRATION_DOMAINS.map(d => (
+              <div key={d.label} style={{ display: 'flex', alignItems: 'center', gap: 6 }} title={d.detail}>
+                <Badge
+                  tier={d.status === 'available' ? 'low' : 'info'}
+                  label={d.status === 'available' ? 'Available' : 'Planned'}
+                  style={{ fontSize: 9.5, padding: '2px 7px' }}
+                />
+                <span style={{ fontSize: 11, color: 'var(--text-body)' }}>{d.label}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
         <Card title="Key Risk Drivers (SHAP)">

@@ -18,6 +18,7 @@ export default function WhatIfSimulatorPage({ onBack }) {
   const [land, setLand] = useState(0);
   const [cost, setCost] = useState(0);
   const [result, setResult] = useState(null);
+  const [v2Result, setV2Result] = useState(null);
   const [running, setRunning] = useState(false);
 
   const { data: detail } = useFetch(() => (selectedUid ? projectsAPI.getDetail(selectedUid) : Promise.resolve(null)), [selectedUid]);
@@ -29,17 +30,22 @@ export default function WhatIfSimulatorPage({ onBack }) {
     setPace(0); setLand(0); setCost(0); setResult(null);
   }
 
-  const reset = () => { setPace(0); setLand(0); setCost(0); setResult(null); };
+  const reset = () => { setPace(0); setLand(0); setCost(0); setResult(null); setV2Result(null); };
 
   const runSimulation = async () => {
     setRunning(true);
+    const adjustments = {
+      increase_execution_pace_pct: pace,
+      improve_land_acquisition_pct: land,
+      reduce_cost_escalation_pct: cost,
+    };
     try {
-      const r = await insightsAPI.whatIf(selectedUid, {
-        increase_execution_pace_pct: pace,
-        improve_land_acquisition_pct: land,
-        reduce_cost_escalation_pct: cost,
-      });
+      const [r, r2] = await Promise.all([
+        insightsAPI.whatIf(selectedUid, adjustments),
+        insightsAPI.whatIfV2(selectedUid, adjustments).catch(() => null),
+      ]);
       setResult(r);
+      setV2Result(r2);
     } finally {
       setRunning(false);
     }
@@ -115,8 +121,9 @@ export default function WhatIfSimulatorPage({ onBack }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
               <Icon name="bar-chart-2" size={16} color="var(--brand-navy)" />
               <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--brand-navy)' }}>Projected Outcome</span>
+              <Badge tier="info" label="Heuristic" style={{ fontSize: 9, padding: '2px 7px' }} />
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>Comparison of current scenario vs. simulated scenario</div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>Fixed point-reduction on the output score — a UI approximation, not a model re-run. See "Model-Based Re-Run" below for the validated version.</div>
             {!result ? (
               <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-secondary)', fontSize: 12 }}>Adjust factors and click "Run Simulation" to see projected outcome.</div>
             ) : (
@@ -151,6 +158,43 @@ export default function WhatIfSimulatorPage({ onBack }) {
             )}
           </Card>
         </div>
+      )}
+
+      {detail && result && (
+        <Card>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <Icon name="cpu" size={16} color="var(--brand-navy)" />
+            <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--brand-navy)' }}>Model-Based Re-Run</span>
+            <Badge tier="low" label="model1_schedule_risk_6m" style={{ fontSize: 9, padding: '2px 7px' }} />
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 10 }}>
+            Adjustments are applied to real features (physical progress, execution velocity,
+            cost revision) and re-run through the trained schedule-risk classifier — this is a
+            model-based scenario, not proof of causality.
+          </div>
+          {!v2Result ? (
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Model-based re-run unavailable.</div>
+          ) : (
+            <>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ flex: 1, background: 'var(--risk-critical-bg)', borderRadius: 8, padding: 12 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--risk-critical)' }}>6-Month Schedule Risk Probability</div>
+                  <div style={{ fontSize: 19, fontWeight: 700, color: 'var(--text-body)', marginTop: 6 }}>
+                    {(v2Result.baseline_probability_6m * 100).toFixed(1)}% → {(v2Result.projected_probability_6m * 100).toFixed(1)}%
+                  </div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: v2Result.delta <= 0 ? 'var(--risk-stable)' : 'var(--risk-critical)', marginTop: 2 }}>
+                    {v2Result.delta <= 0 ? '↓' : '↑'} {Math.abs(v2Result.delta * 100).toFixed(1)} points
+                  </div>
+                </div>
+              </div>
+              {v2Result.unmodeled_adjustments?.length > 0 && (
+                <div style={{ marginTop: 12, background: 'var(--info-blue-bg)', borderLeft: '3px solid var(--info-blue)', borderRadius: 8, padding: '10px 14px' }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-body)' }}>{v2Result.note}</div>
+                </div>
+              )}
+            </>
+          )}
+        </Card>
       )}
 
       {detail && (
