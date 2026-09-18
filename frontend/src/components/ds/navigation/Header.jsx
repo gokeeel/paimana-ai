@@ -1,5 +1,25 @@
 import React from 'react';
 import { Icon } from '../icons/Icon.jsx';
+import { getConnectionStatus, subscribeConnectionStatus } from '../../../services/connectionStatus';
+
+// PRD v4.0 §13: "Show a compact Live or Snapshot status indicator. Do not hide data
+// provenance completely." Sticky per session — once any read falls back, stays shown.
+function ConnectionBadge() {
+  const [state, setState] = React.useState(getConnectionStatus());
+  React.useEffect(() => subscribeConnectionStatus(setState), []);
+  if (state.status === 'live') {
+    return React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 5 } },
+      React.createElement('span', { style: { width: 7, height: 7, borderRadius: '50%', background: '#4ADE80', flexShrink: 0 } }),
+      React.createElement('span', { style: { fontSize: 10.5, opacity: 0.85 } }, 'Live'));
+  }
+  const label = state.status === 'snapshot' ? 'Snapshot' : 'Reconnecting';
+  const title = state.status === 'snapshot'
+    ? `Showing a saved snapshot${state.snapshotDate ? ` from ${state.snapshotDate}` : ''} — the live backend is slow or unavailable. Data will refresh automatically once it responds.`
+    : 'Live backend and snapshot both unavailable for this data.';
+  return React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 5 }, title },
+    React.createElement('span', { style: { width: 7, height: 7, borderRadius: '50%', background: '#FBBF24', flexShrink: 0 } }),
+    React.createElement('span', { style: { fontSize: 10.5, opacity: 0.85 } }, label));
+}
 
 function Toggle({ on, onChange }) {
   return React.createElement('span', {
@@ -161,6 +181,7 @@ export function Header({ dataAsOf = '', lastUpdated = '', notifCount = 0, userIn
 
     // ── Right: data timestamp + bell + user ──────────────────────────────────
     React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 18, flex: 1, justifyContent: 'flex-end' } },
+      React.createElement(ConnectionBadge),
       React.createElement('div', { style: { textAlign: 'right' } },
         React.createElement('div', { style: { fontSize: 9.5, color: 'var(--brand-sky)', opacity: 0.8 } }, 'Data as of'),
         React.createElement('div', { style: { fontSize: 14, fontWeight: 700, lineHeight: 1.2 } }, dataAsOf)),

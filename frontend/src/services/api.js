@@ -1,14 +1,48 @@
+import demoSnapshot from '../fallback/demo-snapshot.json';
+import { reportFetchOutcome } from './connectionStatus';
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
+// Fallback / Live Data Resilience (PRD v4.0 §13): a GET read that times out or fails
+// returns the build-time snapshot instead of breaking the page, so a cold/slow backend
+// during a demo degrades gracefully rather than looking broken. Snapshot data is the
+// exact same normalized schema as the live API — it's a captured real response, not
+// hand-typed (see model_data/ — generated via FastAPI TestClient against real data).
+// Write actions (POST) are never faked from the snapshot: What-If must use live model
+// inference or fail visibly, never a stale precomputed number (§13.2).
+const FALLBACK_TIMEOUT_MS = 4000;
+
 async function fetchAPI(endpoint, options = {}) {
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    ...options,
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-  });
-  if (!response.ok) {
-    throw new Error(`API Error ${response.status} on ${endpoint}`);
+  const isRead = !options.method || options.method === 'GET';
+  const snapshotEntry = isRead ? demoSnapshot.endpoints[endpoint] : undefined;
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), FALLBACK_TIMEOUT_MS);
+    let response;
+    try {
+      response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...options.headers },
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+    if (!response.ok) {
+      throw new Error(`API Error ${response.status} on ${endpoint}`);
+    }
+    const data = await response.json();
+    reportFetchOutcome('live');
+    return data;
+  } catch (err) {
+    if (snapshotEntry !== undefined) {
+      reportFetchOutcome('snapshot', demoSnapshot._meta);
+      return snapshotEntry;
+    }
+    reportFetchOutcome('error');
+    throw err;
   }
-  return response.json();
 }
 
 export const portfolioAPI = {
