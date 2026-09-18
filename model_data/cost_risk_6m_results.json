@@ -1,0 +1,130 @@
+{
+  "horizon_months": 6,
+  "train_cutoff": "2024-12",
+  "cost_threshold_pct": 20.0,
+  "train_vs_cv_gap": {
+    "per_fold": [
+      {
+        "fold": 1,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9409223765551848,
+        "gap": 0.05907762344481515
+      },
+      {
+        "fold": 2,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.8931787042474065,
+        "gap": 0.10682129575259347
+      },
+      {
+        "fold": 3,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.9389565712216447,
+        "gap": 0.061043428778355335
+      },
+      {
+        "fold": 4,
+        "train_roc_auc": 0.9999999999999999,
+        "val_roc_auc": 0.9022348456536363,
+        "gap": 0.09776515434636357
+      },
+      {
+        "fold": 5,
+        "train_roc_auc": 1.0,
+        "val_roc_auc": 0.8427284427284427,
+        "gap": 0.15727155727155728
+      }
+    ],
+    "mean_train_roc_auc": 1.0,
+    "mean_val_roc_auc": 0.9036041880812631,
+    "mean_gap": 0.09639581191873696,
+    "std_val_roc_auc": 0.035941230832555016
+  },
+  "leakage_ablation": {
+    "all_features": {
+      "n_features": 37,
+      "cv_roc_auc_mean": 0.9036041880812631
+    },
+    "no_cost_proxies": {
+      "n_features": 35,
+      "cv_roc_auc_mean": 0.9100178022152846
+    },
+    "sanction_time_only": {
+      "n_features": 24,
+      "cv_roc_auc_mean": 0.8540089321955169
+    },
+    "drop_no_cost_proxies": -0.006413614134021528,
+    "drop_sanction_only": 0.0495952558857462
+  },
+  "temporal_holdout": {
+    "train_rows": 4189,
+    "test_rows": 4897,
+    "test_roc_auc": 0.6596485533838667,
+    "test_base_rate": 0.05738207065550337,
+    "train_base_rate": 0.06230603962759609
+  },
+  "lead_time": {
+    "threshold": 0.5,
+    "n_test": 4897,
+    "n_alerted": 3575,
+    "n_true_positive_alerts": 256,
+    "precision_at_threshold": 0.07160839160839161
+  },
+  "calibration": {
+    "buckets": [
+      {
+        "mean_pred": 3.553703763500031e-05,
+        "observed_rate": 0.006122448979591836,
+        "n": 490
+      },
+      {
+        "mean_pred": 0.00028655191407486074,
+        "observed_rate": 0.018367346938775512,
+        "n": 490
+      },
+      {
+        "mean_pred": 0.2988596356248367,
+        "observed_rate": 0.026584867075664622,
+        "n": 489
+      },
+      {
+        "mean_pred": 0.9883517826666836,
+        "observed_rate": 0.026530612244897958,
+        "n": 490
+      },
+      {
+        "mean_pred": 0.9925600239633179,
+        "observed_rate": 0.06326530612244897,
+        "n": 490
+      },
+      {
+        "mean_pred": 0.994160001783195,
+        "observed_rate": 0.1083844580777096,
+        "n": 489
+      },
+      {
+        "mean_pred": 0.9951760626552182,
+        "observed_rate": 0.061224489795918366,
+        "n": 490
+      },
+      {
+        "mean_pred": 0.9961260855139651,
+        "observed_rate": 0.07959183673469387,
+        "n": 490
+      },
+      {
+        "mean_pred": 0.9970452989690411,
+        "observed_rate": 0.09406952965235174,
+        "n": 489
+      },
+      {
+        "mean_pred": 0.9982049841360362,
+        "observed_rate": 0.08979591836734693,
+        "n": 490
+      }
+    ]
+  },
+  "label_permutation": {
+    "shuffled_cv_roc_auc_mean": 0.4847043011729294
+  }
+}
