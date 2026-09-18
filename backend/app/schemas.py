@@ -337,6 +337,16 @@ class WhatIfResult(BaseModel):
     delay_delta: int
 
 
+class WhatIfV2Result(BaseModel):
+    """Model-based counterfactual — re-runs model1_schedule_risk_6m.joblib on adjusted
+    features, rather than applying a fixed point-reduction to the output score."""
+    baseline_probability_6m: float
+    projected_probability_6m: float
+    delta: float
+    unmodeled_adjustments: List[str] = []
+    note: Optional[str] = None
+
+
 class SimilarProject(BaseModel):
     uid: str
     project_name: str
