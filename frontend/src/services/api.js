@@ -113,6 +113,9 @@ export const analystAPI = {
   getModelComparison: () => fetchAPI('/api/analyst/model-comparison'),
   getFeatureImportance: () => fetchAPI('/api/analyst/feature-importance'),
   getTemporalEval: () => fetchAPI('/api/analyst/temporal-eval'),
+  // Real leakage-audit / monotonic-retrain / calibration-pass results — see
+  // docs/superpowers/specs/2026-09-18-ml-correctness-phase0-design.md and its siblings.
+  getModelTrust: () => fetchAPI('/api/analyst/model-trust'),
 };
 
 export const filtersAPI = {
