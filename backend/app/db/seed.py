@@ -7,10 +7,11 @@ other 7 stay empty (see spec: docs/superpowers/specs/2026-09-18-db-layer-design.
 """
 import csv
 import hashlib
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from backend.app.db.models import ModelVersion, Prediction, Project, ProjectSnapshot, ProgressSnapshot
+from backend.app.db.models import Alert, ModelVersion, Prediction, Project, ProjectSnapshot, ProgressSnapshot, Revision
 
 
 def _to_float(value):
@@ -121,3 +122,55 @@ def seed_predictions(session, risk_scores_csv_path: str) -> int:
         ))
     session.commit()
     return len(rows)
+
+
+REVISION_FIELDS = ["revised_cost", "latest_cost", "anticipated_cost", "revised_doc", "anticipated_doc"]
+
+
+def seed_alerts(session, risk_scores_csv_path: str) -> int:
+    with open(risk_scores_csv_path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    count = 0
+    for row in rows:
+        alert_type = (row.get("alert_type") or "").strip()
+        if not alert_type:
+            continue
+        session.add(Alert(
+            uid=row["uid"],
+            report_month=row["report_month"],
+            alert_type=alert_type,
+            risk_score=_to_float(row.get("risk_score")),
+            risk_score_delta=_to_float(row.get("risk_score_delta")),
+        ))
+        count += 1
+    session.commit()
+    return count
+
+
+def seed_revisions(session, panel_csv_path: str) -> int:
+    with open(panel_csv_path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    by_uid = defaultdict(list)
+    for row in rows:
+        by_uid[row["uid"]].append(row)
+
+    count = 0
+    for uid, uid_rows in by_uid.items():
+        uid_rows.sort(key=lambda r: r["report_month"])
+        for prev, curr in zip(uid_rows, uid_rows[1:]):
+            for field in REVISION_FIELDS:
+                old_value = prev.get(field)
+                new_value = curr.get(field)
+                if old_value != new_value and new_value not in (None, ""):
+                    session.add(Revision(
+                        uid=uid,
+                        field_name=field,
+                        old_value=old_value,
+                        new_value=new_value,
+                        effective_report_month=curr["report_month"],
+                    ))
+                    count += 1
+    session.commit()
+    return count
