@@ -347,6 +347,13 @@ class WhatIfV2Result(BaseModel):
     note: Optional[str] = None
 
 
+class ProspectiveRiskResult(BaseModel):
+    """model1_schedule_risk_6m's own baseline probability, no adjustments applied."""
+    applicable: bool
+    probability_6m: Optional[float] = None
+    note: Optional[str] = None
+
+
 class SimilarProject(BaseModel):
     uid: str
     project_name: str
