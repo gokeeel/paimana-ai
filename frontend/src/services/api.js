@@ -1,7 +1,9 @@
 import demoSnapshot from '../fallback/demo-snapshot.json';
 import { reportFetchOutcome } from './connectionStatus';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+let API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+// Remove trailing slash if present to avoid double slashes
+API_BASE = API_BASE.replace(/\/$/, '');
 
 // Fallback / Live Data Resilience (PRD v4.0 §13): a GET read that times out or fails
 // returns the build-time snapshot instead of breaking the page, so a cold/slow backend
