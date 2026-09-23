@@ -1,0 +1,96 @@
+================================================================================
+PAIMANA-AI DASHBOARD FOR LOVABLE — QUICK PROMPT (COPY-PASTE)
+================================================================================
+
+Create a modern, production-quality infrastructure project monitoring dashboard for PAIMANA-AI.
+
+DESIGN:
+- Dark theme with glassmorphism (semi-transparent cards, subtle blur, gradients)
+- Risk colors: Red (#C41E1E) = high risk, Amber (#F59E0B) = medium, Green (#10B981) = low
+- Smooth animations, professional typography, proper spacing
+- Fully responsive (desktop-first)
+
+DASHBOARD LAYOUT:
+1. Sticky Header: Logo, Month selector, Search, Notifications bell, Theme toggle, User profile
+2. Collapsible Sidebar: Dashboard, Projects, Alerts, Analytics, AI Insights, Reports, Settings
+3. Main Content:
+   - KPI Cards (4): Total Projects, Revised Cost, Expenditure, Projects at Risk (with month-over-month deltas)
+   - Filter Bar: Ministry, Sector, State, Risk Tier, Advanced filters (sliders for cost range, progress)
+   - Charts Grid (6 responsive columns):
+     * Risk Distribution (Donut): Red/Amber/Green counts
+     * Project Status (Stacked Bar): On Track/Delayed/Stalled
+     * Top 5 At-Risk Projects (Card List): With risk scores, cost overrun, time overrun
+     * Cost & Progress Trend (Dual-axis Line): 12 months history
+     * Ministry Distribution (Horizontal Bar): Top 10 ministries
+     * India Heat Map (Choropleth): State-wise project counts with color intensity
+   - Alert Feed: 4 alert types (Rapidly Deteriorating, Newly at Risk, Stalled/Overdue, High Cost Escalation) with counts
+
+COMPONENTS:
+- KPI Cards: Large number, label, trend indicator (green ↑ or red ↓), small icon, comparison text
+- Filter Bar: Multi-select dropdowns, advanced toggle, apply/reset buttons, active filter badges
+- Charts: Using Recharts (donut, stacked bar, line, horizontal bar, custom choropleth)
+- Alert Cards: Alert type badge, project name, risk score, key metric, ministry, recommendation, timestamp
+- All rows/cards: Hover state (highlight + shadow), click to open detail modal
+
+INTERACTIVITY:
+- Click project row → open modal with: tabs (Overview, Risk Drivers, Similar Projects, Timeline, Recommendations)
+- "What-If" button → slider modal (Execution Pace 0-100%, Land Acquisition 0-100%, Cost Control 0-100%) with real-time impact
+- Export buttons: CSV, Excel, PDF
+- Search/filter → instant results
+- Dark/Light mode toggle
+- Month selector → filter all data by month
+
+MOCK DATA (sample 50 projects):
+- Project names (real Indian infrastructure projects)
+- Ministries: Road Transport, Railways, Energy, Water, etc.
+- Sectors: Transport, Railways, Power, Coal, Petroleum, etc.
+- States: All Indian states (represent multi-state as fractional counts)
+- Costs: ₹150 Cr to ₹500,000 Cr range
+- Progress: 0-100% physical & financial
+- Risk scores: 0-100, tier assignments
+- Delays: 0-24 months past original deadline
+- Cost overruns: -10% to +200%
+- 12 months of historical trend data
+
+PERFORMANCE:
+- Lazy load charts below fold
+- React.memo for expensive components
+- useCallback for event handlers
+- Virtual scrolling for large tables
+
+TECH:
+- React 18 + TypeScript
+- Tailwind CSS (responsive grid: md:grid-cols-2 lg:grid-cols-3)
+- Recharts for charts
+- Lucide React for icons
+- Framer Motion for animations
+- Responsive design: mobile (1 col), tablet (2 cols), desktop (3 cols)
+
+STYLE NOTES:
+- Cards: bg-slate-800 border border-slate-700 rounded-lg p-6 hover:shadow-lg
+- Buttons: Primary (bg-blue-600), Secondary (bg-slate-700)
+- Text: text-slate-100 (primary), text-slate-400 (secondary)
+- Risk badge: bg-red-900 text-red-100 (red), bg-amber-900 text-amber-100 (amber), bg-green-900 text-green-100 (green)
+- Spacing: 8px base unit (space-1 through space-8)
+- Shadows: subtle on cards, stronger on hover
+
+Create a professional, enterprise-grade dashboard that looks production-ready. 
+Make sure all components follow the design system, have proper accessibility (ARIA labels), 
+and are fully responsive across mobile/tablet/desktop.
+
+================================================================================
+AFTER LOVABLE BUILDS V1, ASK FOR:
+================================================================================
+
+"Add loading skeletons for all charts and tables"
+"Add error boundaries and empty states"
+"Add keyboard navigation (Tab, Enter, Escape)"
+"Make all charts interactive (click legend, hover tooltips)"
+"Add smooth page transitions with Framer Motion"
+"Add project detail modal with all tabs functional"
+"Add What-If simulator modal with sliders and real-time calculations"
+"Replace mock data with API calls to backend"
+"Add search and filter functionality with instant results"
+"Add dark/light mode persistence to localStorage"
+
+================================================================================

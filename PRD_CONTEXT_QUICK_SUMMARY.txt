@@ -1,0 +1,183 @@
+═══════════════════════════════════════════════════════════════════════════════
+PAIMANA-AI SYSTEM CONTEXT — QUICK SUMMARY FOR PRD WRITING
+═══════════════════════════════════════════════════════════════════════════════
+
+CURRENT STACK:
+──────────────
+Frontend:     React 18 + Vite 5 (SPA, no framework, CSS custom properties)
+Backend:      FastAPI + Uvicorn (Python 3.10+)
+Database:     NONE (CSV in memory — prototype only)
+Deployment:   NIC Cloud (planned), localhost dev setup working
+Auth:         NONE (out of scope v2.0)
+Models:       5 scikit-learn joblib files (static, pre-trained)
+
+DATA AVAILABLE NOW:
+───────────────────
+✓ Project master data (uid, name, ministry, sector, state, agency)
+✓ Monthly financials (expenditure, spend %)
+✓ Monthly physical progress (%)
+✓ Dates (approval, start, original completion, revised completion)
+✓ Costs (original, revised, latest, anticipated)
+✓ Revision history (implicit in time-series)
+
+✗ Not currently available:
+  - Land/ROW clearance status
+  - Environmental/forest/railway clearances
+  - Structured milestones
+  - PMG issues/feedback
+  - Tender information
+  - Documents/maps/videos
+
+DATA EXPECTED FROM PAIMANA-CRIP (Phase 2):
+────────────────────────────────────────────
+✓ Same monthly data, but via API (not CSV export)
+✓ Land/ROW data (when available in PAIMANA-CRIP)
+✓ Clearance tracking
+✓ Milestone tracking (needs structured schema)
+✓ PMG issues feed
+✓ Tender data (needs integration)
+
+CURRENT ML:
+───────────
+Training:     12,358 rows / 1,908 unique projects (≤ Dec 2024)
+Test:         20,837 rows / 2,889 unique projects (≥ Jan 2025)
+Targets:      y_slippage_flag (is_past_orig_doc)  [RETROSPECTIVE — data leakage risk]
+              y_cost_overrun_flag (cost > revised_cost * 1.10)  [RETROSPECTIVE]
+
+Models (5):
+  model1_slippage_clf    → slip_prob (0-1)
+  model1_slippage_reg    → slip_months_pred (int)
+  model2_cost_clf        → cost_prob (0-1)
+  model2_cost_q50        → cost_q50_pred (₹ Cr)
+  model2_cost_q90        → cost_q90_pred (₹ Cr)
+
+Features:  48 total
+  ├── Raw CUF (15): costs, dates, progress, agency, sector, state
+  ├── Engineered (18): ratios, deltas, elapsed time, time-derived flags
+  └── Text/Keywords (13): bridge, tunnel, EPC, HAM, BOT, metro, etc.
+
+CURRENT FEATURES:
+─────────────────
+ALL FEATURE NAMES: See feature_labels.py (imported by backend)
+
+Key raw CUF fields officers edit:
+  - original_cost, revised_cost, expenditure
+  - physical_progress, approval_date, start_date, orig_doc, revised_doc
+
+Key engineered fields (computed from raw):
+  - elapsed_ratio, progress_gap_pct, cost_revision_to_date_pct
+  - months_past_orig_doc, doc_slip_to_date_m, is_stalled
+
+WHAT-IF CURRENT STATUS:
+──────────────────────
+NOT model-based. Uses heuristic linear reductions:
+  Input:  uid + adjustments dict
+          ├── increase_execution_pace_pct (0-100%)
+          ├── improve_land_acquisition_pct (0-100%)
+          └── reduce_cost_escalation_pct (0-100%)
+
+  Output: original_risk_score → projected_risk_score + delta
+          original_delay_months → projected_delay_months + delta
+
+  Logic:  Risk reduction = (pace_pct * 15 + land_pct * 20 + cost_pct * 10)
+
+  Reality: Hardcoded factors, not actual model-based causal inference
+
+BACKEND ENDPOINTS (All /api/):
+──────────────────────────────
+portfolio/       summary, changes, top-riskiest, sector-dist, risk-trend, map-data, ai-insight
+projects/        GET / (list, paginated+filtered), GET /{uid} (detail), GET /{uid}/history
+alerts/          GET / (list), distribution, lifecycle-risk, trend
+analytics/       overview, risk-dist, project-status, cost-progress, ministry-dist, sector-risk, progress-risk, slip-dist, cost-overrun-risk
+insights/        POST /whatif, GET /similar-projects/{uid}, /top-risk-factors, /shap-global
+filters/         GET / (dropdown options)
+analyst/         model-comparison, feature-importance, temporal-eval  [jury/ML-focused]
+chat/            POST /query  [LLM Q&A with jailbreak detection]
+archetypes/      GET /  [risk clustering]
+/health          GET /  [health check]
+
+FRONTEND PAGES:
+───────────────
+Overview          → KPIs, map, top riskiest, AI insight
+Projects          → Searchable/filterable list + drill-down detail view
+Alerts            → Alert feed, distribution, trend, lifecycle breakdown
+Analytics         → Risk dist, status, cost-progress, sector/progress/slip/cost breakdowns
+AI Insights       → What-If simulator, similar projects, top factors, SHAP global
+
+CHATBOT:
+────────
+Current status: IMPLEMENTED via /api/chat/query
+  - Uses Groq LLM API (external)
+  - Jailbreak detection (SQL injection, prompt injection keywords)
+  - Cannot-answer heuristic (returns predefined responses for out-of-domain)
+
+THINGS THE SYSTEM ABSOLUTELY DOES:
+───────────────────────────────────
+✓ Load panel.csv (33K rows) at startup
+✓ Score each project with pre-computed risk (0-100, Red/Amber/Green)
+✓ Display SHAP risk drivers (top 5 per project)
+✓ Allow filtering by ministry, sector, state, risk tier, cost range
+✓ Display alerts (4 types: Rapidly Deteriorating, Newly at Risk, Stalled/Overdue, High Cost Escalation)
+✓ Show historical progress trends per project
+✓ What-if scenarios (heuristic, not model-based)
+✓ Global SHAP importance (which features matter most)
+✓ Model internals for jury/analysts
+
+THINGS THE SYSTEM DOES NOT DO (out of scope v2.0):
+────────────────────────────────────────────────────
+✗ Create/edit projects (that's PAIMANA-CRIP's job)
+✗ Real-time data ingestion (manual CSV export + backend restart)
+✗ User authentication/RBAC (assumed internal use only)
+✗ Handle multi-state projects specially (just lists them as "Multi-State...")
+✗ Persistent audit trail (no database)
+✗ Real counterfactual modeling (just heuristic reductions)
+✗ Milestone tracking (no structured milestone data)
+✗ Land/ROW/clearance tracking (not in current data)
+✗ Document management (no blob storage)
+✗ Email/SMS notifications (no alert system)
+✗ Mobile/responsive UI (desktop only)
+
+STRATEGIC POSITION FOR UPDATED PRD:
+────────────────────────────────────
+"PAIMANA-AI is a 3-layer intelligence system on top of PAIMANA-CRIP:
+
+    PREDICTION  →  What's the risk? (risk score + probabilities)
+    ↓
+    DIAGNOSIS   →  Why is it risky? (SHAP drivers, alerts)
+    ↓
+    INTERVENTION →  What can we do? (what-if scenarios, similar projects)
+    ↓
+    Officer Decision + Action → Back to PAIMANA-CRIP (update status)
+
+We will NOT duplicate PAIMANA-CRIP workflows (project creation, approvals, frozen fields, SSO).
+We WILL consume PAIMANA-CRIP data and provide AI-driven intelligence."
+
+PRODUCTION READINESS GAP:
+─────────────────────────
+What needs to be done for production (NOT in v2.0):
+
+1. Replace CSV in-memory with PostgreSQL database
+2. Add user authentication (LDAP/OAuth with MoSPI SSO)
+3. Implement real-time API sync with PAIMANA-CRIP (not manual CSV export)
+4. Build MLOps pipeline (model retrain cadence, drift detection)
+5. Add audit trail and data versioning
+6. Containerise for NIC Cloud deployment
+7. Set up monitoring and alerting
+8. Plan disaster recovery / backup strategy
+
+YOUR HOMEWORK BEFORE WRITING THE UPDATED PRD:
+────────────────────────────────────────────────
+Answer these 3 questions for stakeholders:
+
+1. TIMELINE: When do you expect new data (land/ROW, clearances, milestones)?
+   → Impacts Feature Roadmap in PRD
+
+2. REAL-TIME: Can PAIMANA-CRIP provide API access (vs. monthly CSV export)?
+   → Impacts Data Architecture section
+
+3. TARGETS: Should new ML models predict 6-month forward slippage (not retrospective)?
+   → Impacts ML Targets section
+
+═══════════════════════════════════════════════════════════════════════════════
+FULL DETAILS IN: PRD_CONTEXT_MAPPING.md (comprehensive Q1–Q9 answers)
+═══════════════════════════════════════════════════════════════════════════════
