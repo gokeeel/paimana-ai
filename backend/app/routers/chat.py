@@ -1,8 +1,9 @@
 """
-PAIMANA-AI Chat — Groq/llama3-8b-8192, routed architecture per LLM_DOC.md
+PAIMANA-AI Chat — Groq/GPT-OSS-20B, routed architecture per LLM_DOC.md
 
 Flow: Guards → Small-talk → Intent Router → Data Tools → Groq (language only)
-Token budget: ~800 tokens system prompt max (fits Llama 3 8B throughput)
+Token budget: ~800 tokens system prompt max (GPT-OSS 20B: 1000 T/sec, $0.075 input)
+Recommended replacement for deprecated llama-3.1-8b-instant (Groq Aug 2026 deprecation)
 """
 
 import json
@@ -23,7 +24,7 @@ from ..feature_labels import FEATURE_LABELS, SHAP_TO_REASON
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL   = "llama3-8b-8192"
+GROQ_MODEL   = "openai/gpt-oss-20b"
 
 
 # ── Request models ─────────────────────────────────────────────────────────────
