@@ -1,8 +1,8 @@
 """
-PAIMANA-AI Chat — Groq/mixtral-8x7b-32768, routed architecture per LLM_DOC.md
+PAIMANA-AI Chat — Groq/llama-3.1-8b-instant, routed architecture per LLM_DOC.md
 
 Flow: Guards → Small-talk → Intent Router → Data Tools → Groq (language only)
-Token budget: ~800 tokens system prompt max (fits Mixtral 6k/min limit)
+Token budget: ~800 tokens system prompt max (fits Llama 8B 560 T/sec throughput)
 """
 
 import json
@@ -23,7 +23,7 @@ from ..feature_labels import FEATURE_LABELS, SHAP_TO_REASON
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL   = "mixtral-8x7b-32768"
+GROQ_MODEL   = "llama-3.1-8b-instant"
 
 
 # ── Request models ─────────────────────────────────────────────────────────────
@@ -595,7 +595,7 @@ async def _stream_groq(system_prompt: str, messages: list):
                             delta = choices[0].get("delta", {})
                             finish = choices[0].get("finish_reason")
 
-                            # Skip reasoning tokens (mixtral thinks before answering)
+                            # Skip reasoning tokens (llama-3.1 thinks before answering)
                             if delta.get("reasoning"):
                                 continue
 
