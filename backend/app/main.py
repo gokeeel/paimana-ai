@@ -41,6 +41,7 @@ app.add_middleware(
         "http://localhost:5173",
         "http://localhost:4173",
         "https://paimana-ai-tau.vercel.app",
+        "https://paimana-ai-cyan.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
