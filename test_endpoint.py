@@ -17,7 +17,7 @@ with httpx.Client(timeout=30) as client:
         "POST", "https://api.groq.com/openai/v1/chat/completions",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
         json={
-            "model": "groq/compound-mini",
+            "model": "mixtral-8x7b-32768",
             "messages": [
                 {"role": "system", "content": "You are PAIMANA-AI. Be brief."},
                 {"role": "user", "content": "how many projects are at high risk?"}
@@ -66,7 +66,7 @@ with httpx.Client(timeout=30) as client:
         "POST", "https://api.groq.com/openai/v1/chat/completions",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
         json={
-            "model": "groq/compound-mini",
+            "model": "mixtral-8x7b-32768",
             "messages": [
                 {"role": "system", "content": long_system},
                 {"role": "user", "content": "how many projects are at high risk?"}
